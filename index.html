@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>ImoLawyers · Protótipos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand-black: #0c0c0c;
+    --brand-bronze: #b8895a;
+    --brand-bronze-dark: #8b6740;
+    --brand-bronze-light: #e8d5bb;
+    --brand-bronze-soft: #f5ebe0;
+    --white: #fff;
+    --bg: #f7f5f1;
+    --cream: #fbfaf8;
+    --border: #e8e4dc;
+    --text: #1c1a17;
+    --muted: #78736c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    padding: 60px 24px;
+    min-height: 100vh;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+
+  /* Brand header */
+  .brand {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 48px;
+  }
+  .logo { width: 48px; height: 48px; }
+  .brand-text { line-height: 1.1; }
+  .brand-name {
+    font-weight: 700; font-size: 20px; letter-spacing: 0.04em;
+    color: var(--brand-black);
+  }
+  .brand-name .bronze { color: var(--brand-bronze); }
+  .brand-tagline {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--brand-bronze-dark); margin-top: 3px; font-weight: 600;
+  }
+
+  /* Hero */
+  h1 {
+    font-size: 34px; font-weight: 800; color: var(--brand-black);
+    letter-spacing: -0.02em; margin-bottom: 12px; line-height: 1.15;
+  }
+  .lead {
+    font-size: 16px; color: var(--muted); margin-bottom: 48px;
+    max-width: 580px; line-height: 1.6;
+  }
+  .lead strong { color: var(--text); font-weight: 600; }
+
+  /* Section */
+  h2 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em;
+    font-weight: 700; color: var(--muted); margin-bottom: 14px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+
+  /* Cards grid */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 48px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--white); border: 1px solid var(--border);
+    border-left: 4px solid var(--brand-bronze);
+    border-radius: 10px; padding: 22px 24px;
+    text-decoration: none; color: inherit;
+    display: flex; flex-direction: column; gap: 8px;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(12,12,12,0.04);
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(184,137,90,0.12), 0 2px 4px rgba(12,12,12,0.06);
+    border-left-color: var(--brand-bronze-dark);
+  }
+
+  .card-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+    font-weight: 700; color: var(--brand-bronze-dark);
+    margin-bottom: 4px;
+  }
+  .card-badge::before {
+    content: ''; width: 6px; height: 6px; background: var(--brand-bronze);
+    border-radius: 50%;
+  }
+
+  .card-title {
+    font-size: 18px; font-weight: 700; color: var(--brand-black);
+    letter-spacing: -0.01em; line-height: 1.3;
+  }
+
+  .card-desc {
+    font-size: 13.5px; color: var(--muted); line-height: 1.55;
+  }
+
+  .card-cta {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; color: var(--brand-bronze-dark);
+    margin-top: 6px;
+  }
+  .card-cta .arrow { transition: transform 0.2s ease; }
+  .card:hover .card-cta .arrow { transform: translateX(3px); }
+
+  /* Flow card (highlights the demo flow) */
+  .flow-card {
+    background: linear-gradient(135deg, var(--brand-bronze-soft) 0%, var(--cream) 100%);
+    border: 1px solid var(--brand-bronze-light);
+    border-radius: 12px; padding: 24px 28px;
+    margin-bottom: 48px;
+  }
+  .flow-title {
+    font-size: 13px; font-weight: 700; color: var(--brand-black);
+    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .flow-steps {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px;
+    align-items: center; font-size: 13.5px;
+  }
+  @media (max-width: 640px) { .flow-steps { grid-template-columns: 1fr; } }
+  .flow-step { color: var(--text); line-height: 1.5; }
+  .flow-step strong { color: var(--brand-black); }
+  .flow-arrow {
+    color: var(--brand-bronze); font-size: 20px; font-weight: 700;
+    text-align: center;
+  }
+  @media (max-width: 640px) {
+    .flow-arrow { transform: rotate(90deg); padding: 8px 0; }
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted); line-height: 1.6;
+  }
+  .footer strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bronze-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#8b6740"/>
+          <stop offset="60%" stop-color="#c8956d"/>
+          <stop offset="100%" stop-color="#b8895a"/>
+        </linearGradient>
+      </defs>
+      <path d="M 14 6 L 28 6 L 28 46 L 20 54 L 14 54 Z" fill="#0c0c0c"/>
+      <path d="M 28 6 L 32 6 L 32 46 L 50 46 L 50 54 L 28 54 Z" fill="url(#bronze-grad)"/>
+    </svg>
+    <div class="brand-text">
+      <div class="brand-name">IMO<span class="bronze">LAWYERS</span></div>
+      <div class="brand-tagline">Legal & Real Estate</div>
+    </div>
+  </div>
+
+  <h1>Protótipos da nova plataforma IML</h1>
+  <p class="lead">
+    Esboços visuais do que estamos a desenhar para substituir o ClickUp e a folha PNH.
+    Cada protótipo é <strong>clicável e interactivo</strong> — explora ao teu ritmo
+    e deixa-me feedback.
+  </p>
+
+  <!-- Highlight do fluxo principal -->
+  <div class="flow-card">
+    <div class="flow-title">★ Fluxo principal · começa por aqui</div>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <strong>1. Registar atividade</strong><br>
+        Como a Mónica/Teresa preenche tarefa, tempo e ponto de situação numa só vista (em vez de 2 cliques no ClickUp).
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <strong>2. Tarefas & Histórico</strong><br>
+        O que aparece depois: tabela de tempos (vista interna vs cliente/NH) e timeline de pontos de situação.
+      </div>
+    </div>
+  </div>
+
+  <!-- Cards principais -->
+  <h2>Fluxo de registo · vista da Teresa & Mónica</h2>
+  <div class="grid">
+    <a href="prototipo-registar-atividade.html" class="card">
+      <div class="card-badge">★ Demo prioritária</div>
+      <div class="card-title">Registar Atividade</div>
+      <div class="card-desc">
+        Formulário único que substitui as 2 ações do ClickUp (registar tempo + comentário no processo). Tarefas frequentes em chips, IA contextual, preview do que vai ser criado.
+      </div>
+      <div class="card-cta">Abrir <span class="arrow">→</span></div>
+    </a>
+
+    <a href="prototipo-tarefas-historico.html" class="card">
+      <div class="card-badge">★ Demo prioritária</div>
+      <div class="card-title">Tarefas, Tempos & Histórico</div>
+      <div class="card-desc">
+        Tabela com todas as tarefas registadas + linha expandida com descrição interna e ponto de situação. Toggle <em>vista interna ↔ cliente (NH)</em>. Timeline cronológica de pontos de situação.
+      </div>
+      <div class="card-cta">Abrir <span class="arrow">→</span></div>
+    </a>
+  </div>
+
+  <h2>Fichas de cliente / lead</h2>
+  <div class="grid">
+    <a href="prototipo-ficha-cliente.html" class="card">
+      <div class="card-badge">Vista de cliente ativo</div>
+      <div class="card-title">Ficha de Cliente</div>
+      <div class="card-desc">
+        Maria Ferreira (#167) com os 5 tabs: Resumo, Processos (kanban), Pipeline, Comunicações, Financeiro, Equipa. Drag-drop entre fases, registo de tempo embutido.
+      </div>
+      <div class="card-cta">Abrir <span class="arrow">→</span></div>
+    </a>
+
+    <a href="prototipo-ficha-lead.html" class="card">
+      <div class="card-badge">Vista de lead nova</div>
+      <div class="card-title">Ficha de Lead</div>
+      <div class="card-desc">
+        Lead João Pereira recém-entrada via WhatsApp. Lead Score IA, cross-check de conflitos, próximas ações sugeridas, conversão para cliente num clique.
+      </div>
+      <div class="card-cta">Abrir <span class="arrow">→</span></div>
+    </a>
+  </div>
+
+  <h2>Atendimento WhatsApp</h2>
+  <div class="grid">
+    <a href="whatsapp-crm-frontend.html" class="card">
+      <div class="card-badge">App original da Marlise</div>
+      <div class="card-title">Atendimento WhatsApp + IA</div>
+      <div class="card-desc">
+        App de atendimento WhatsApp com Beatriz IA, tradução PT↔EN automática, resumo CRM, mensagens modelo. Será integrado como módulo da nova plataforma.
+      </div>
+      <div class="card-cta">Abrir <span class="arrow">→</span></div>
+    </a>
+  </div>
+
+  <div class="footer">
+    <p>
+      <strong>Confidencial · uso interno.</strong> Não partilhar links fora da equipa ImoLawyers.
+    </p>
+    <p style="margin-top: 8px;">
+      Estes são <strong>esboços visuais</strong> (HTML estático) — a aplicação real será construída pela Cristina nas próximas semanas, com base nestas decisões de design.
+    </p>
+    <p style="margin-top: 8px; font-size: 11px; color: #a8a39a;">
+      Feedback &amp; iterações: dizer a Marlise diretamente.
+    </p>
+  </div>
+
+</div>
+</body>
+</html>

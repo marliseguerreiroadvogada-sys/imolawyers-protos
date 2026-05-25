@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImoLawyers — Registar Atividade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand-black: #0c0c0c;
+    --brand-bronze: #b8895a;
+    --brand-bronze-dark: #8b6740;
+    --brand-bronze-light: #e8d5bb;
+    --brand-bronze-soft: #f5ebe0;
+    --white: #ffffff;
+    --cream: #fbfaf8;
+    --bg: #f7f5f1;
+    --bg-soft: #faf8f4;
+    --border: #e8e4dc;
+    --border-subtle: #efece5;
+    --muted: #78736c;
+    --muted-soft: #a8a39a;
+    --text: #1c1a17;
+    --heading: #0c0c0c;
+    --success: #2d6a4f;
+    --success-bg: #e0ebe4;
+    --warning: #b8895a;
+    --warning-bg: #f5ebe0;
+    --danger: #9a2a2a;
+    --danger-bg: #f0dada;
+    --info: #1e3a5f;
+    --info-bg: #dde4ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; letter-spacing: -0.02em; }
+
+  /* === MODAL === */
+  .modal {
+    background: var(--white);
+    max-width: 740px;
+    margin: 0 auto;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(12,12,12,0.10), 0 8px 16px rgba(12,12,12,0.04);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  /* === HEADER === */
+  .modal-header {
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(180deg, var(--white) 0%, var(--cream) 100%);
+  }
+
+  .modal-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .back-arrow {
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .modal-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--heading);
+    letter-spacing: -0.015em;
+  }
+
+  .keyboard-hint {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg-soft);
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  /* === CONTEXT BAR === */
+  .context-bar {
+    padding: 12px 28px;
+    background: var(--brand-bronze-soft);
+    border-bottom: 1px solid var(--brand-bronze-light);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+  }
+  .context-pill {
+    background: var(--brand-black);
+    color: var(--brand-bronze);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .context-text strong { color: var(--brand-bronze-dark); }
+
+  /* === SECTION === */
+  .section {
+    padding: 22px 28px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .section:last-of-type { border-bottom: none; }
+
+  .section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .section-label.public { color: var(--brand-bronze-dark); }
+  .section-label.public::before { content: '◆'; color: var(--brand-bronze); }
+  .section-label.internal { color: var(--muted); }
+  .section-label.internal::before { content: '🔒'; font-size: 11px; }
+  .section-label.process { color: var(--info); }
+  .section-label.process::before { content: '⚡'; }
+
+  .section-helper {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    font-style: italic;
+  }
+
+  /* === QUICK PICK CHIPS === */
+  .quick-picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.15s ease;
+  }
+  .chip:hover { border-color: var(--brand-bronze); background: var(--brand-bronze-soft); }
+  .chip.selected {
+    background: var(--brand-black);
+    color: var(--brand-bronze);
+    border-color: var(--brand-black);
+  }
+  .chip-count {
+    color: var(--muted-soft);
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+  }
+  .chip.selected .chip-count { color: var(--brand-bronze-light); }
+
+  .or-separator {
+    font-size: 11px;
+    color: var(--muted-soft);
+    margin: 4px 0 8px;
+    font-style: italic;
+  }
+
+  /* === FORM === */
+  .field-group { margin-bottom: 14px; }
+  .field-group:last-child { margin-bottom: 0; }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .field-label .required { color: var(--danger); }
+
+  .field-input, .field-select, .field-textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background: var(--white);
+    color: var(--text);
+    transition: all 0.15s ease;
+  }
+  .field-input:focus, .field-select:focus, .field-textarea:focus {
+    outline: none;
+    border-color: var(--brand-bronze);
+    box-shadow: 0 0 0 3px rgba(184,137,90,0.12);
+  }
+
+  .field-textarea {
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  .quick-duration {
+    display: inline-flex;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .quick-duration button {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 9px;
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+  }
+  .quick-duration button:hover {
+    border-color: var(--brand-bronze);
+    color: var(--brand-bronze-dark);
+  }
+
+  /* === BILLABLE ROW === */
+  .billable-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    background: var(--bg-soft);
+    border-radius: 6px;
+    font-size: 13px;
+    margin-top: 10px;
+    border: 1px solid var(--border-subtle);
+  }
+  .billable-row label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .billable-row input { accent-color: var(--brand-bronze); }
+  .billable-meta {
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .billable-total {
+    margin-left: auto;
+    font-weight: 700;
+    color: var(--heading);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+  }
+
+  /* === PREVIEW BOX (what gets created) === */
+  .preview-box {
+    background: linear-gradient(135deg, var(--success-bg) 0%, #d8e8de 100%);
+    border: 1px solid #c5dbcc;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 0 28px 22px;
+  }
+
+  .preview-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    color: var(--success);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .preview-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .preview-list li {
+    font-size: 12.5px;
+    color: var(--text);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.5;
+  }
+  .preview-check {
+    color: var(--success);
+    font-weight: 700;
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .preview-list strong { color: var(--heading); font-weight: 600; }
+
+  /* === IA SUGGESTION === */
+  .ia-suggestion {
+    margin: 0 28px 0;
+    background: linear-gradient(135deg, var(--brand-bronze-soft) 0%, var(--cream) 100%);
+    border: 1px solid var(--brand-bronze-light);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    margin-bottom: 18px;
+  }
+  .ia-badge {
+    background: var(--brand-black);
+    color: var(--brand-bronze);
+    padding: 3px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .ia-text { flex: 1; color: var(--text); line-height: 1.45; }
+  .ia-text strong { color: var(--brand-bronze-dark); }
+  .ia-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .btn-ia {
+    background: var(--brand-bronze);
+    color: var(--white);
+    border: none;
+    padding: 5px 12px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-ia-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    font-size: 11px;
+    cursor: pointer;
+    padding: 5px 8px;
+    font-family: inherit;
+  }
+
+  /* === FOOTER === */
+  .modal-footer {
+    padding: 14px 28px;
+    background: var(--bg-soft);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .footer-hint {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .footer-hint kbd {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.05);
+  }
+
+  .footer-actions { display: flex; gap: 8px; }
+
+  .btn {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .btn:hover { background: var(--cream); }
+
+  .btn-primary {
+    background: var(--brand-black);
+    color: var(--white);
+    border-color: var(--brand-black);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: #1a1a1a; }
+  .btn-primary .check { color: var(--brand-bronze); font-weight: 700; }
+
+  /* === REPORT PREVIEW (small inset) === */
+  .report-preview {
+    background: var(--cream);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+  .report-preview-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--muted-soft);
+    margin-bottom: 4px;
+  }
+  .report-preview-content {
+    color: var(--text);
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+
+<div class="modal">
+
+  <!-- HEADER -->
+  <div class="modal-header">
+    <div class="modal-title-row">
+      <span class="back-arrow">←</span>
+      <span class="modal-title">Registar Atividade</span>
+    </div>
+    <span class="keyboard-hint">⌘ + Enter para guardar</span>
+  </div>
+
+  <!-- CONTEXT BAR -->
+  <div class="context-bar">
+    <span class="context-pill">#167-01</span>
+    <span class="context-text">
+      <strong>Maria Ferreira</strong> · Recurso · Ação de Reivindicação
+    </span>
+  </div>
+
+  <!-- SECTION 1: TAREFA (visível no relatório) -->
+  <div class="section">
+    <div class="section-label public">Tarefa · aparece no relatório de horas e na NH</div>
+    <div class="section-helper">Escolhe a tarefa rapidamente das mais usadas — ou da lista completa</div>
+
+    <div class="quick-picks">
+      <div class="chip">✉️ Envio email Cliente <span class="chip-count">23×</span></div>
+      <div class="chip selected">✉️ Envio email a Solicitadores <span class="chip-count">15×</span></div>
+      <div class="chip">📞 Telefonema Cliente <span class="chip-count">18×</span></div>
+      <div class="chip">📄 Análise documentação <span class="chip-count">12×</span></div>
+      <div class="chip">📝 Elaboração peça <span class="chip-count">9×</span></div>
+    </div>
+
+    <div class="or-separator">ou escolhe da lista completa ↓</div>
+
+    <select class="field-select">
+      <option>Envio de email a Solicitadores</option>
+      <option>Envio de email a Cliente</option>
+      <option>Envio de carta registada</option>
+      <option>Telefonema com Cliente</option>
+      <option>Análise de documentação</option>
+      <option>Análise de sentença</option>
+      <option>Elaboração de peça processual</option>
+      <option>Submissão Citius</option>
+      <option>+ Adicionar tarefa personalizada…</option>
+    </select>
+
+    <div class="report-preview">
+      <div class="report-preview-title">No relatório de horas / NH aparecerá:</div>
+      <div class="report-preview-content">"Envio de email a Solicitadores"</div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: QUANDO E QUANTO -->
+  <div class="section">
+    <div class="section-label">Quando e quanto tempo</div>
+
+    <div class="field-row">
+      <div>
+        <label class="field-label">Data</label>
+        <input class="field-input mono" type="text" value="30/04/2026">
+      </div>
+      <div>
+        <label class="field-label">Hora início</label>
+        <input class="field-input mono" type="text" value="14:30">
+      </div>
+      <div>
+        <label class="field-label">Duração</label>
+        <input class="field-input mono" type="text" value="15 min">
+        <div class="quick-duration">
+          <button>+5</button>
+          <button>+15</button>
+          <button>+30</button>
+          <button>+60</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="billable-row">
+      <label><input type="checkbox" checked> Cobrável</label>
+      <span class="billable-meta">€150/h · Mónica Piteira</span>
+      <span class="billable-total">€37,50</span>
+    </div>
+  </div>
+
+  <!-- SECTION 3: NOTAS INTERNAS -->
+  <div class="section">
+    <div class="section-label internal">Notas internas · só a equipa vê (não vai para o cliente)</div>
+
+    <div class="field-group">
+      <label class="field-label">Descrição detalhada da tarefa</label>
+      <textarea class="field-textarea" rows="2">Enviado email aos solicitadores com pedido de esclarecimento sobre o despacho de 25/04. Aguardamos resposta antes de avançar com a contestação.</textarea>
+    </div>
+  </div>
+
+  <!-- SECTION 4: PONTO DE SITUAÇÃO -->
+  <div class="section">
+    <div class="section-label process">Ponto de situação do processo · aparece no histórico</div>
+
+    <div class="field-group">
+      <label class="field-label">Estado atual do processo</label>
+      <textarea class="field-textarea" rows="2">Pedido de esclarecimento enviado aos solicitadores. Cliente foi informada. Prazo de contestação continua 08-05 (T-8). Necessário acompanhar resposta nos próximos 3 dias.</textarea>
+    </div>
+
+    <div class="field-row" style="grid-template-columns: 2fr 1fr;">
+      <div>
+        <label class="field-label">Próximo passo <span class="required">*</span></label>
+        <input class="field-input" type="text" value="Acompanhar resposta dos solicitadores">
+      </div>
+      <div>
+        <label class="field-label">Data</label>
+        <input class="field-input mono" type="text" value="03/05/2026">
+      </div>
+    </div>
+  </div>
+
+  <!-- IA SUGGESTION -->
+  <div class="ia-suggestion">
+    <span class="ia-badge">🤖 IA</span>
+    <div class="ia-text">
+      Detetei que o prazo está em <strong>T-8</strong> e ainda aguardas resposta. Sugiro criar tarefa de <strong>follow-up D+3</strong> caso não respondam.
+    </div>
+    <div class="ia-actions">
+      <button class="btn-ia">Criar tarefa</button>
+      <button class="btn-ia-ghost">Ignorar</button>
+    </div>
+  </div>
+
+  <!-- PREVIEW: WHAT GETS CREATED -->
+  <div class="preview-box">
+    <div class="preview-title">✓ Ao guardar (1 clique cria tudo)</div>
+    <ul class="preview-list">
+      <li><span class="preview-check">→</span> <strong>Registo de tempo</strong>: 15min cobráveis (€37,50) — Mónica · #167-01</li>
+      <li><span class="preview-check">→</span> <strong>Histórico do processo</strong>: ponto de situação adicionado com data</li>
+      <li><span class="preview-check">→</span> <strong>Próximo passo</strong>: definido para 03-05 · aparece no Pipeline</li>
+      <li><span class="preview-check">→</span> <strong>Relatório / NH</strong>: linha "Envio de email a Solicitadores · 15min · €37,50"</li>
+    </ul>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="modal-footer">
+    <div class="footer-hint">
+      <kbd>Esc</kbd> cancela · <kbd>⌘ + Enter</kbd> guarda
+    </div>
+    <div class="footer-actions">
+      <button class="btn">Cancelar</button>
+      <button class="btn-primary">
+        <span class="check">✓</span> Guardar tudo
+      </button>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImoLawyers — Ficha de Lead</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand-black: #0c0c0c;
+    --brand-bronze: #b8895a;
+    --brand-bronze-dark: #8b6740;
+    --brand-bronze-light: #e8d5bb;
+    --brand-bronze-soft: #f5ebe0;
+    --brand-bronze-glow: rgba(184,137,90,0.12);
+
+    --white: #ffffff;
+    --cream: #fbfaf8;
+    --bg: #f7f5f1;
+    --bg-soft: #faf8f4;
+    --border: #e8e4dc;
+    --border-subtle: #efece5;
+    --muted: #78736c;
+    --muted-soft: #a8a39a;
+    --text: #1c1a17;
+    --heading: #0c0c0c;
+
+    --success: #2d6a4f;
+    --success-bg: #e0ebe4;
+    --warning: #b8895a;
+    --warning-bg: #f5ebe0;
+    --danger: #9a2a2a;
+    --danger-bg: #f0dada;
+    --info: #1e3a5f;
+    --info-bg: #dde4ee;
+    --purple: #5b3a7d;
+    --purple-bg: #e6dded;
+    --lead: #1e40af;
+    --lead-bg: #dbe4f5;
+    --lead-soft: #eef3fb;
+
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-5: 24px; --space-6: 32px; --space-8: 48px;
+
+    --radius-sm: 4px; --radius: 6px; --radius-lg: 10px; --radius-xl: 14px;
+
+    --shadow-sm: 0 1px 2px rgba(12,12,12,0.04);
+    --shadow: 0 1px 3px rgba(12,12,12,0.06), 0 1px 2px rgba(12,12,12,0.04);
+    --shadow-lg: 0 10px 30px rgba(12,12,12,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono { font-family: 'JetBrains Mono', monospace; font-feature-settings: 'tnum'; letter-spacing: -0.02em; }
+
+  .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+
+  /* === SIDEBAR (mesma do cliente) === */
+  .sidebar {
+    background: var(--white); border-right: 1px solid var(--border);
+    position: sticky; top: 0; height: 100vh;
+    overflow-y: auto; display: flex; flex-direction: column;
+  }
+
+  .brand {
+    padding: 20px 20px 18px; border-bottom: 1px solid var(--border-subtle);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-logo { width: 28px; height: 28px; flex-shrink: 0; }
+  .brand-text { line-height: 1.1; }
+  .brand-name { font-weight: 600; font-size: 15px; letter-spacing: 0.04em; color: var(--brand-black); }
+  .brand-name .bronze { color: var(--brand-bronze); }
+  .brand-tagline { font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--brand-bronze-dark); margin-top: 2px; font-weight: 500; }
+
+  .nav { padding: 12px 8px; flex: 1; }
+  .nav-section { font-size: 10px; text-transform: uppercase; color: var(--muted-soft); letter-spacing: 0.12em; padding: 14px 12px 6px; font-weight: 600; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: var(--radius);
+    color: var(--text); cursor: pointer; margin-bottom: 1px;
+    font-size: 13px; font-weight: 500;
+    transition: all 0.15s ease; position: relative;
+  }
+  .nav-item:hover { background: var(--cream); }
+  .nav-item.active {
+    background: var(--brand-bronze-soft);
+    color: var(--brand-bronze-dark); font-weight: 600;
+  }
+  .nav-item.active::before {
+    content: ''; position: absolute; left: -8px; top: 50%;
+    transform: translateY(-50%); width: 3px; height: 18px;
+    background: var(--brand-bronze); border-radius: 0 2px 2px 0;
+  }
+  .nav-icon { width: 16px; height: 16px; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto; background: var(--brand-bronze-soft);
+    color: var(--brand-bronze-dark); padding: 1px 7px;
+    border-radius: 10px; font-size: 11px; font-weight: 600;
+  }
+  .sidebar-footer {
+    padding: 14px 20px; border-top: 1px solid var(--border-subtle);
+    display: flex; align-items: center; gap: 10px; background: var(--bg-soft);
+  }
+  .user-avatar {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--brand-black);
+    color: white; display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 12px; flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; font-weight: 600; line-height: 1.2; }
+  .user-role { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  /* === MAIN === */
+  .main { background: var(--bg); overflow-x: hidden; }
+
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 32px; background: var(--white);
+    border-bottom: 1px solid var(--border); height: 56px;
+  }
+  .toolbar-back {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 500;
+    padding: 4px 8px; border-radius: var(--radius); margin-left: -8px;
+  }
+  .toolbar-back:hover { background: var(--cream); color: var(--text); }
+  .toolbar-actions { display: flex; gap: var(--space-2); align-items: center; }
+
+  .toolbar-funnel {
+    display: flex; align-items: center; gap: 6px; font-size: 12px;
+    color: var(--muted); padding: 0 var(--space-2);
+  }
+  .funnel-step {
+    width: 24px; height: 4px; background: var(--border);
+    border-radius: 2px; transition: all 0.2s ease;
+  }
+  .funnel-step.done { background: var(--brand-bronze); }
+  .funnel-step.current { background: var(--brand-black); }
+
+  /* === FICHA HEADER === */
+  .ficha-header {
+    background: linear-gradient(180deg, var(--white) 0%, var(--cream) 100%);
+    padding: var(--space-6) 32px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .lead-banner {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--lead) 0%, var(--brand-bronze) 100%);
+  }
+
+  .ficha-header-content {
+    display: grid; grid-template-columns: 88px 1fr;
+    gap: var(--space-5); align-items: start; max-width: 1280px;
+  }
+
+  .avatar {
+    width: 88px; height: 88px; border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--brand-black) 0%, #2a2a2a 100%);
+    color: var(--brand-bronze);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; font-weight: 700; letter-spacing: -0.02em;
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+    position: relative; overflow: hidden;
+  }
+  .avatar-source-badge {
+    position: absolute; bottom: 4px; left: 4px;
+    background: rgba(12, 12, 12, 0.75); color: var(--brand-bronze);
+    font-size: 9px; font-weight: 600; padding: 2px 6px;
+    border-radius: 4px; letter-spacing: 0.04em; text-transform: uppercase;
+    z-index: 2;
+  }
+  .avatar-pulse {
+    position: absolute; top: -4px; right: -4px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--lead); border: 3px solid var(--white);
+    z-index: 2;
+  }
+  .avatar-pulse::after {
+    content: ''; position: absolute; inset: -4px;
+    border-radius: 50%; border: 2px solid var(--lead);
+    animation: pulse 1.6s infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(0.85); opacity: 0.7; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+
+  .nome-row {
+    display: flex; align-items: center; gap: var(--space-3);
+    margin-bottom: var(--space-1); flex-wrap: wrap;
+  }
+  .nome {
+    font-size: 26px; font-weight: 700; color: var(--heading);
+    letter-spacing: -0.015em; line-height: 1.1;
+  }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 12px;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.02em; line-height: 1.4;
+  }
+  .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill-success { background: var(--success-bg); color: var(--success); }
+  .pill-warning { background: var(--warning-bg); color: var(--brand-bronze-dark); }
+  .pill-danger { background: var(--danger-bg); color: var(--danger); }
+  .pill-info { background: var(--info-bg); color: var(--info); }
+  .pill-lead { background: var(--lead-bg); color: var(--lead); }
+  .pill-purple { background: var(--purple-bg); color: var(--purple); }
+  .pill-neutral { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+  .meta-row { color: var(--muted); font-size: 13px; margin-top: 2px; font-weight: 500; }
+  .meta-row strong { color: var(--text); font-weight: 600; }
+
+  .meta-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 6px var(--space-6); margin-top: var(--space-4);
+    font-size: 13px; color: var(--text);
+  }
+  .meta-item { display: flex; align-items: center; gap: 8px; line-height: 1.3; }
+  .meta-item.missing { color: var(--muted-soft); font-style: italic; }
+  .meta-icon { width: 14px; height: 14px; color: var(--muted); flex-shrink: 0; }
+  .meta-item strong { color: var(--heading); font-weight: 600; }
+
+  .ai-banner {
+    margin-top: var(--space-4);
+    background: linear-gradient(135deg, var(--brand-bronze-soft) 0%, var(--cream) 100%);
+    border: 1px solid var(--brand-bronze-light);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 12px;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .ai-banner-icon { width: 16px; height: 16px; color: var(--brand-bronze-dark); flex-shrink: 0; margin-top: 1px; }
+  .ai-banner-text { color: var(--text); line-height: 1.5; }
+  .ai-banner-text strong { color: var(--brand-bronze-dark); }
+
+  .actions-bar { display: flex; gap: var(--space-2); margin-top: var(--space-5); flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 14px; border: 1px solid var(--border);
+    background: var(--white); border-radius: var(--radius);
+    font-size: 13px; font-weight: 500; color: var(--text);
+    cursor: pointer; transition: all 0.15s ease; font-family: inherit;
+  }
+  .btn:hover { background: var(--cream); border-color: var(--muted-soft); }
+  .btn-icon { width: 14px; height: 14px; flex-shrink: 0; }
+  .btn-primary { background: var(--brand-black); color: var(--white); border-color: var(--brand-black); }
+  .btn-primary:hover { background: #1a1a1a; }
+  .btn-bronze { background: var(--brand-bronze); color: var(--white); border-color: var(--brand-bronze); }
+  .btn-bronze:hover { background: var(--brand-bronze-dark); border-color: var(--brand-bronze-dark); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-danger-ghost { color: var(--danger); border-color: var(--danger-bg); }
+  .btn-danger-ghost:hover { background: var(--danger-bg); }
+
+  /* === TABS === */
+  .tabs {
+    background: var(--white); border-bottom: 1px solid var(--border);
+    padding: 0 32px; display: flex; gap: var(--space-1);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .tab {
+    padding: 14px 16px; cursor: pointer; color: var(--muted);
+    font-size: 13px; font-weight: 500;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s ease;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    color: var(--brand-black); border-bottom-color: var(--brand-bronze);
+    font-weight: 600;
+  }
+  .tab-badge {
+    background: var(--bg); color: var(--muted);
+    padding: 1px 7px; border-radius: 10px;
+    font-size: 11px; font-weight: 600;
+  }
+  .tab.active .tab-badge { background: var(--brand-bronze-soft); color: var(--brand-bronze-dark); }
+
+  /* === TAB CONTENT === */
+  .tab-content { padding: var(--space-5) 32px var(--space-8); max-width: 1280px; display: none; }
+  .tab-content.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--space-4); }
+
+  .card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 18px 20px;
+    margin-bottom: var(--space-4); box-shadow: var(--shadow-sm);
+  }
+  .card-bronze { border-left: 3px solid var(--brand-bronze); }
+  .card-lead { border-left: 3px solid var(--lead); }
+  .card-warning { border-left: 3px solid var(--warning); }
+  .card-success { border-left: 3px solid var(--success); }
+
+  .card-title {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); margin-bottom: var(--space-3);
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  }
+  .card-title-icon { width: 14px; height: 14px; color: var(--brand-bronze); }
+  .card-title-icon.lead { color: var(--lead); }
+  .card-title-icon.danger { color: var(--danger); }
+  .card-title-icon.success { color: var(--success); }
+  .card-heading { font-size: 15px; font-weight: 600; color: var(--heading); margin-bottom: 4px; }
+
+  .ai-card {
+    background: linear-gradient(135deg, var(--cream) 0%, var(--brand-bronze-soft) 100%);
+    border: 1px solid var(--brand-bronze-light);
+  }
+  .ai-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--brand-black); color: var(--brand-bronze);
+    padding: 3px 9px; border-radius: 10px;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+
+  /* === LEAD SCORE === */
+  .lead-score-card {
+    background: linear-gradient(135deg, var(--brand-black) 0%, #1a1a1a 100%);
+    color: var(--white);
+    border: none;
+    overflow: hidden;
+    position: relative;
+  }
+  .lead-score-card::before {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 140px; height: 140px;
+    background: radial-gradient(circle, var(--brand-bronze) 0%, transparent 70%);
+    opacity: 0.15;
+  }
+  .lead-score-card .card-title { color: var(--brand-bronze); }
+  .lead-score-card .card-title-icon { color: var(--brand-bronze); }
+
+  .score-display {
+    display: flex; align-items: baseline; gap: 8px;
+    margin-bottom: var(--space-4); position: relative;
+  }
+  .score-number {
+    font-size: 56px; font-weight: 800; line-height: 1;
+    color: var(--brand-bronze); letter-spacing: -0.04em;
+    font-feature-settings: 'tnum';
+  }
+  .score-out-of { color: var(--muted-soft); font-size: 18px; font-weight: 500; }
+  .score-tag {
+    margin-left: auto;
+    background: rgba(184,137,90,0.15);
+    color: var(--brand-bronze);
+    padding: 4px 10px; border-radius: 12px;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+
+  .score-bar-row {
+    display: grid; grid-template-columns: 1fr 100px 30px;
+    gap: var(--space-3); align-items: center;
+    margin-bottom: 8px; font-size: 12px;
+    color: rgba(255,255,255,0.85);
+  }
+  .score-bar {
+    height: 6px; background: rgba(255,255,255,0.1);
+    border-radius: 3px; overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%; background: var(--brand-bronze);
+    border-radius: 3px;
+  }
+  .score-bar-value {
+    color: var(--brand-bronze); font-weight: 600;
+    text-align: right; font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+
+  /* === FIELDS === */
+  .field-row {
+    display: grid; grid-template-columns: 140px 1fr;
+    gap: var(--space-3); padding: 8px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    align-items: center;
+  }
+  .field-row:last-child { border-bottom: none; }
+  .field-label {
+    font-size: 12px; color: var(--muted); font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .field-value { font-size: 14px; color: var(--text); font-weight: 500; }
+  .field-empty { color: var(--muted-soft); font-style: italic; }
+  .field-edit {
+    background: none; border: none; color: var(--brand-bronze-dark);
+    font-size: 12px; cursor: pointer; font-weight: 500;
+    padding: 2px 6px; border-radius: 4px;
+    margin-left: 6px;
+  }
+  .field-edit:hover { background: var(--brand-bronze-soft); }
+
+  .ai-suggestion-inline {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--brand-bronze-soft);
+    color: var(--brand-bronze-dark);
+    padding: 1px 6px; border-radius: 4px;
+    font-size: 11px; font-weight: 500;
+    margin-left: 6px;
+  }
+
+  /* === NEXT STEPS === */
+  .next-step-list {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .next-step {
+    display: flex; align-items: center; gap: var(--space-3);
+    padding: 10px 12px;
+    background: var(--cream);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .next-step:hover { background: var(--brand-bronze-soft); border-color: var(--brand-bronze-light); }
+  .next-step-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--white); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--brand-bronze-dark); flex-shrink: 0;
+  }
+  .next-step-icon svg { width: 14px; height: 14px; }
+  .next-step-content { flex: 1; }
+  .next-step-title { font-size: 13px; font-weight: 600; color: var(--heading); }
+  .next-step-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .next-step-arrow { color: var(--muted-soft); }
+
+  /* === CONFLICT CHECK === */
+  .check-list { display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0; font-size: 13px;
+  }
+  .check-icon {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .check-icon.pass { background: var(--success-bg); color: var(--success); }
+  .check-icon.warn { background: var(--warning-bg); color: var(--brand-bronze-dark); }
+  .check-icon.fail { background: var(--danger-bg); color: var(--danger); }
+  .check-icon svg { width: 12px; height: 12px; }
+
+  /* === TIMELINE === */
+  .timeline-day-divider {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); font-weight: 600;
+    margin: var(--space-5) 0 var(--space-3);
+    padding-bottom: var(--space-2); border-bottom: 1px solid var(--border-subtle);
+  }
+  .timeline-item {
+    display: grid; grid-template-columns: 60px 32px 1fr;
+    gap: var(--space-3); padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .timeline-time {
+    color: var(--muted); font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    padding-top: 6px; text-align: right;
+  }
+  .timeline-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .timeline-icon svg { width: 14px; height: 14px; }
+  .timeline-icon.whatsapp { background: var(--success-bg); color: var(--success); }
+  .timeline-icon.system { background: var(--lead-bg); color: var(--lead); }
+  .timeline-content { font-size: 13px; }
+  .timeline-meta { color: var(--muted); font-size: 12px; margin-bottom: 4px; font-weight: 500; }
+  .timeline-meta strong { color: var(--text); font-weight: 600; }
+  .timeline-text { color: var(--text); line-height: 1.55; }
+  .translation {
+    color: var(--muted); font-style: italic; font-size: 12px;
+    margin-top: 4px; padding-left: var(--space-3);
+    border-left: 2px solid var(--brand-bronze-light);
+  }
+
+  /* === EMPTY STATE === */
+  .empty-state {
+    text-align: center; padding: var(--space-8) var(--space-5);
+    color: var(--muted);
+  }
+  .empty-icon {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--cream); display: inline-flex;
+    align-items: center; justify-content: center;
+    color: var(--muted-soft); margin-bottom: var(--space-3);
+  }
+  .empty-icon svg { width: 22px; height: 22px; }
+  .empty-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .empty-text { font-size: 13px; max-width: 320px; margin: 0 auto var(--space-4); line-height: 1.5; }
+
+  /* === CONVERSION CTA (sticky bottom) === */
+  .conversion-bar {
+    position: sticky; bottom: 0;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: var(--space-3);
+    box-shadow: 0 -4px 12px rgba(12,12,12,0.04);
+    z-index: 5;
+  }
+  .conversion-info { font-size: 13px; color: var(--muted); }
+  .conversion-info strong { color: var(--text); }
+  .conversion-actions { display: flex; gap: var(--space-2); }
+
+  /* === TAGS / BADGES === */
+  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    background: var(--bg); color: var(--text);
+    padding: 3px 10px; border-radius: 12px;
+    font-size: 11px; font-weight: 500;
+    border: 1px solid var(--border);
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 968px) { .grid-2 { grid-template-columns: 1fr; } }
+  @media (max-width: 768px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .ficha-header-content { grid-template-columns: 1fr; }
+    .meta-grid { grid-template-columns: 1fr; }
+    .tabs { padding: 0 16px; overflow-x: auto; }
+    .tab-content { padding: var(--space-4) 16px var(--space-6); }
+    .ficha-header { padding: var(--space-4) 16px; }
+    .toolbar { padding: 12px 16px; }
+    .conversion-bar { padding: 12px 16px; flex-direction: column; align-items: stretch; }
+    .field-row { grid-template-columns: 1fr; gap: 4px; }
+  }
+
+  /* Utilities */
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .between { justify-content: space-between; }
+  .gap-2 { gap: var(--space-2); }
+  .mt-3 { margin-top: var(--space-3); }
+  .mt-4 { margin-top: var(--space-4); }
+  .mb-3 { margin-bottom: var(--space-3); }
+  .text-muted { color: var(--muted); }
+  .text-sm { font-size: 12px; }
+  .text-bronze { color: var(--brand-bronze-dark); }
+  .text-danger { color: var(--danger); }
+  .text-success { color: var(--success); }
+  .text-lead { color: var(--lead); }
+  .font-semibold { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-handshake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-euro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.7 5.2-2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" x2="5" y1="12" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" x2="19" y1="12" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 7-8 13-8 13s-8-6-8-13a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2"/><path d="M15 12h2"/><path d="M7 16h10"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ═══════════ SIDEBAR ═══════════ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bronze-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#8b6740"/>
+            <stop offset="60%" stop-color="#c8956d"/>
+            <stop offset="100%" stop-color="#b8895a"/>
+          </linearGradient>
+        </defs>
+        <path d="M 14 6 L 28 6 L 28 46 L 20 54 L 14 54 Z" fill="#0c0c0c"/>
+        <path d="M 28 6 L 32 6 L 32 46 L 50 46 L 50 54 L 28 54 Z" fill="url(#bronze-grad)"/>
+      </svg>
+      <div class="brand-text">
+        <div class="brand-name">IMO<span class="bronze">LAWYERS</span></div>
+        <div class="brand-tagline">Legal & Real Estate</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-section">Geral</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-home"/></svg> Início</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-inbox"/></svg> Inbox</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-tasks"/></svg> Minhas Tarefas <span class="nav-badge">8</span></div>
+
+      <div class="nav-section">Comercial</div>
+      <div class="nav-item active"><svg class="nav-icon"><use href="#i-target"/></svg> Leads <span class="nav-badge">23</span></div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-file"/></svg> Propostas</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-users"/></svg> Clientes</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-handshake"/></svg> Parcerias</div>
+
+      <div class="nav-section">Operação</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-scale"/></svg> Processos</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-clock"/></svg> Timesheet</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-message"/></svg> Atendimento</div>
+
+      <div class="nav-section">Financeiro</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-euro"/></svg> Faturação</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-chart"/></svg> Dashboard</div>
+
+      <div class="nav-section">Outros</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-calendar"/></svg> Agenda</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-settings"/></svg> Configuração</div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-avatar">BA</div>
+      <div>
+        <div class="user-name">Beatriz Andrade</div>
+        <div class="user-role">Comercial</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══════════ MAIN ═══════════ -->
+  <main class="main">
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-back">
+        <svg width="14" height="14"><use href="#i-arrow-left"/></svg>
+        Voltar a Leads
+      </div>
+
+      <div class="toolbar-funnel">
+        <span>Funil:</span>
+        <div class="funnel-step current" title="Nova lead"></div>
+        <div class="funnel-step" title="Contacto"></div>
+        <div class="funnel-step" title="Reunião"></div>
+        <div class="funnel-step" title="Pós-reunião"></div>
+        <div class="funnel-step" title="Proposta"></div>
+        <div class="funnel-step" title="Adjudicada"></div>
+        <span class="text-bronze font-semibold">Etapa 1 / 6</span>
+      </div>
+
+      <div class="toolbar-actions">
+        <button class="btn btn-sm">
+          <svg class="btn-icon"><use href="#i-folder"/></svg>
+          OneDrive
+          <svg class="btn-icon"><use href="#i-external"/></svg>
+        </button>
+        <button class="btn btn-sm">
+          <svg class="btn-icon"><use href="#i-bell"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Header da ficha -->
+    <div class="ficha-header">
+      <div class="lead-banner"></div>
+      <div class="ficha-header-content">
+        <div class="avatar">
+          JP
+          <span class="avatar-source-badge">WhatsApp</span>
+          <span class="avatar-pulse" title="Lead em atividade"></span>
+        </div>
+
+        <div>
+          <div class="nome-row">
+            <span class="nome">João Pereira</span>
+            <span class="pill pill-lead"><span class="pill-dot"></span>Lead · Nova</span>
+            <span class="pill pill-warning"><span class="pill-dot"></span>Quente</span>
+            <span class="pill pill-neutral mono">#L-2026-167</span>
+          </div>
+
+          <div class="meta-row">
+            Origem: <strong>WhatsApp · Google Ads</strong> · Atribuída a <strong>Beatriz Andrade</strong> · Aberta há <strong>14 min</strong>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-item">
+              <svg class="meta-icon"><use href="#i-phone"/></svg>
+              <strong class="mono">+351 912 345 678</strong>
+              <span class="ai-suggestion-inline">IA · WhatsApp</span>
+            </div>
+            <div class="meta-item">
+              <svg class="meta-icon"><use href="#i-mail"/></svg>
+              <strong>joao.pereira@gmail.com</strong>
+              <span class="ai-suggestion-inline">IA · WhatsApp</span>
+            </div>
+            <div class="meta-item missing">
+              <svg class="meta-icon"><use href="#i-id"/></svg>
+              NIF: por preencher
+              <button class="field-edit">+ Adicionar</button>
+            </div>
+            <div class="meta-item missing">
+              <svg class="meta-icon"><use href="#i-map-pin"/></svg>
+              Morada: por preencher
+              <button class="field-edit">+ Adicionar</button>
+            </div>
+            <div class="meta-item">
+              <svg class="meta-icon"><use href="#i-globe"/></svg>
+              Idioma: <strong>Português · 🇵🇹</strong>
+            </div>
+            <div class="meta-item">
+              <svg class="meta-icon"><use href="#i-target"/></svg>
+              Área: <strong>Direito Imobiliário</strong>
+              <span class="ai-suggestion-inline">IA · sugestão</span>
+            </div>
+          </div>
+
+          <div class="ai-banner">
+            <svg class="ai-banner-icon"><use href="#i-zap"/></svg>
+            <div class="ai-banner-text">
+              <strong>Auto-fill IA</strong> extraiu nome, telefone e email da primeira mensagem WhatsApp.
+              <strong>Em falta:</strong> NIF, morada, área de direito (a confirmar).
+              Sugiro pedir estes dados na próxima mensagem.
+              <button class="field-edit">Usar template "Pedir dados"</button>
+            </div>
+          </div>
+
+          <div class="actions-bar">
+            <button class="btn btn-primary">
+              <svg class="btn-icon"><use href="#i-message"/></svg>
+              Continuar WhatsApp
+            </button>
+            <button class="btn btn-bronze">
+              <svg class="btn-icon"><use href="#i-calendar"/></svg>
+              Agendar reunião (Calendly)
+            </button>
+            <button class="btn">
+              <svg class="btn-icon"><use href="#i-mail"/></svg>
+              Enviar email
+            </button>
+            <button class="btn">
+              <svg class="btn-icon"><use href="#i-clock"/></svg>
+              Registar tempo
+            </button>
+            <button class="btn btn-danger-ghost">
+              <svg class="btn-icon"><use href="#i-x-circle"/></svg>
+              Marcar como perdida
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs (apenas 3 — sem Financeiro nem Equipa enquanto for Lead) -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('resumo')">Resumo</div>
+      <div class="tab" onclick="switchTab('comunicacoes')">Comunicações <span class="tab-badge">3</span></div>
+      <div class="tab" onclick="switchTab('documentos')">Documentos <span class="tab-badge">0</span></div>
+    </div>
+
+    <!-- ════════════ TAB RESUMO ════════════ -->
+    <div id="tab-resumo" class="tab-content active">
+
+      <div class="grid-2">
+        <!-- Coluna esquerda -->
+        <div>
+
+          <!-- Próximo passo -->
+          <div class="card card-bronze">
+            <div class="card-title">
+              <span><svg class="card-title-icon"><use href="#i-target"/></svg> Próximas ações sugeridas</span>
+              <span class="text-sm text-muted">IA prioriza por impacto</span>
+            </div>
+
+            <div class="next-step-list">
+              <div class="next-step">
+                <div class="next-step-icon"><svg><use href="#i-message"/></svg></div>
+                <div class="next-step-content">
+                  <div class="next-step-title">Enviar mensagem de qualificação</div>
+                  <div class="next-step-meta">Template "Qualificação · pedir contexto + agendar reunião"</div>
+                </div>
+                <svg class="next-step-arrow" width="14" height="14"><use href="#i-arrow-right"/></svg>
+              </div>
+
+              <div class="next-step">
+                <div class="next-step-icon"><svg><use href="#i-calendar"/></svg></div>
+                <div class="next-step-content">
+                  <div class="next-step-title">Marcar consulta inicial</div>
+                  <div class="next-step-meta">Enviar link Calendly · sugestão: terça-feira ou quarta-feira</div>
+                </div>
+                <svg class="next-step-arrow" width="14" height="14"><use href="#i-arrow-right"/></svg>
+              </div>
+
+              <div class="next-step">
+                <div class="next-step-icon"><svg><use href="#i-file"/></svg></div>
+                <div class="next-step-content">
+                  <div class="next-step-title">Pedir documentação preliminar</div>
+                  <div class="next-step-meta">Contrato de arrendamento · comprovativo de morada</div>
+                </div>
+                <svg class="next-step-arrow" width="14" height="14"><use href="#i-arrow-right"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dados da lead -->
+          <div class="card">
+            <div class="card-title">
+              <span><svg class="card-title-icon"><use href="#i-info"/></svg> Dados da lead</span>
+              <button class="btn btn-sm">
+                <svg class="btn-icon"><use href="#i-edit"/></svg>
+                Editar
+              </button>
+            </div>
+
+            <div class="field-row">
+              <span class="field-label">Tipo</span>
+              <span class="field-value">Pessoa singular</span>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Área de direito</span>
+              <span class="field-value">
+                Direito Imobiliário
+                <span class="ai-suggestion-inline">IA · 92% confiança</span>
+              </span>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Temperatura</span>
+              <span class="field-value">
+                <span class="pill pill-warning"><span class="pill-dot"></span>Quente</span>
+              </span>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Expectativa</span>
+              <span class="field-value mono">€500–1.500 <span class="text-muted text-sm">(estimativa IA)</span></span>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Necessidade</span>
+              <span class="field-value">Conflito com inquilino · arrendamento urbano em Lisboa</span>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Urgência</span>
+              <span class="field-value">Alta · refere ação iminente</span>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Já é cliente?</span>
+              <span class="field-value">Não</span>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Tags</span>
+              <div class="tag-list">
+                <span class="tag">Imobiliário</span>
+                <span class="tag">Arrendamento</span>
+                <span class="tag">Conflito</span>
+                <span class="tag">Lisboa</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resumo IA -->
+          <div class="card ai-card">
+            <div class="card-title">
+              <span class="ai-badge">Resumo IA</span>
+              <span class="text-sm text-muted">atualizado há 2 min</span>
+            </div>
+            <p style="font-size: 14px; line-height: 1.6;">
+              Cliente potencial interessado em consultoria sobre arrendamento de imóvel urbano em Lisboa.
+              Refere conflito com inquilino atual e indícios de incumprimento contratual. Ainda não forneceu
+              documentação. <strong>Próximo passo:</strong> agendar reunião inicial e pedir contrato de
+              arrendamento + comprovativo de morada.
+            </p>
+            <div class="row gap-2 mt-3">
+              <button class="btn btn-sm">Regerar</button>
+              <button class="btn btn-sm">Editar</button>
+              <button class="btn btn-sm">Copiar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna direita -->
+        <div>
+
+          <!-- Lead Score IA -->
+          <div class="card lead-score-card">
+            <div class="card-title">
+              <span><svg class="card-title-icon" style="color:var(--brand-bronze)"><use href="#i-flame"/></svg> Lead Score IA</span>
+            </div>
+
+            <div class="score-display">
+              <span class="score-number">72</span>
+              <span class="score-out-of">/ 100</span>
+              <span class="score-tag">Alta prioridade</span>
+            </div>
+
+            <div class="score-bar-row">
+              <span>Urgência</span>
+              <div class="score-bar"><div class="score-bar-fill" style="width:80%"></div></div>
+              <span class="score-bar-value">8/10</span>
+            </div>
+            <div class="score-bar-row">
+              <span>Fit (área coberta)</span>
+              <div class="score-bar"><div class="score-bar-fill" style="width:90%"></div></div>
+              <span class="score-bar-value">9/10</span>
+            </div>
+            <div class="score-bar-row">
+              <span>Engagement</span>
+              <div class="score-bar"><div class="score-bar-fill" style="width:70%"></div></div>
+              <span class="score-bar-value">7/10</span>
+            </div>
+            <div class="score-bar-row">
+              <span>Budget potencial</span>
+              <div class="score-bar"><div class="score-bar-fill" style="width:60%"></div></div>
+              <span class="score-bar-value">6/10</span>
+            </div>
+            <div class="score-bar-row">
+              <span>Qualificação dados</span>
+              <div class="score-bar"><div class="score-bar-fill" style="width:50%"></div></div>
+              <span class="score-bar-value">5/10</span>
+            </div>
+          </div>
+
+          <!-- Cross-check de conflitos -->
+          <div class="card card-success">
+            <div class="card-title">
+              <span><svg class="card-title-icon success"><use href="#i-shield"/></svg> Cross-check de conflitos</span>
+              <span class="pill pill-success"><span class="pill-dot"></span>Aprovado</span>
+            </div>
+
+            <div class="check-list">
+              <div class="check-item">
+                <div class="check-icon pass"><svg><use href="#i-check"/></svg></div>
+                <div>NIF/email não constam como cliente ativo</div>
+              </div>
+              <div class="check-item">
+                <div class="check-icon pass"><svg><use href="#i-check"/></svg></div>
+                <div>Não aparece como parte contrária noutros processos</div>
+              </div>
+              <div class="check-item">
+                <div class="check-icon pass"><svg><use href="#i-check"/></svg></div>
+                <div>Não consta na lista de "ex-clientes despedidos"</div>
+              </div>
+              <div class="check-item">
+                <div class="check-icon warn"><svg><use href="#i-warning"/></svg></div>
+                <div>NIF ainda não fornecido — verificação parcial</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- OneDrive -->
+          <div class="card">
+            <div class="card-title">
+              <span><svg class="card-title-icon"><use href="#i-folder"/></svg> OneDrive</span>
+              <span class="pill pill-success"><span class="pill-dot"></span>Criada</span>
+            </div>
+            <div class="mono text-sm text-muted mb-3" style="word-break: break-all; line-height:1.5;">
+              /ImoLawyers Clientes/<br>L-2026-167 - João Pereira/
+            </div>
+            <div class="text-sm mb-3">
+              <strong>0</strong> documentos · pasta criada automaticamente
+            </div>
+            <button class="btn btn-sm">
+              Abrir no OneDrive
+              <svg class="btn-icon"><use href="#i-external"/></svg>
+            </button>
+          </div>
+
+          <!-- Atividade recente -->
+          <div class="card">
+            <div class="card-title">
+              <span><svg class="card-title-icon"><use href="#i-zap"/></svg> Atividade recente</span>
+            </div>
+            <div class="text-sm" style="line-height: 1.8;">
+              <div><strong class="text-bronze">14 min atrás</strong> · Lead criada via WhatsApp</div>
+              <div><strong class="text-bronze">14 min atrás</strong> · 3 mensagens WhatsApp recebidas</div>
+              <div><strong class="text-bronze">12 min atrás</strong> · Pasta OneDrive criada</div>
+              <div><strong class="text-bronze">10 min atrás</strong> · IA classificou área de direito</div>
+              <div><strong class="text-bronze">10 min atrás</strong> · Cross-check de conflitos aprovado</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ TAB COMUNICAÇÕES ════════════ -->
+    <div id="tab-comunicacoes" class="tab-content">
+
+      <div class="card-title" style="margin: 0 0 var(--space-3);">
+        <span>Histórico de contacto · 3 mensagens</span>
+        <button class="btn btn-sm btn-primary">
+          <svg class="btn-icon"><use href="#i-message"/></svg>
+          Responder
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="timeline-day-divider">Hoje · Quinta, 30 Abril 2026</div>
+
+        <div class="timeline-item">
+          <div class="timeline-time">14:18</div>
+          <div class="timeline-icon system"><svg><use href="#i-zap"/></svg></div>
+          <div class="timeline-content">
+            <div class="timeline-meta"><strong>Sistema</strong> · IA classificação</div>
+            <div class="timeline-text">
+              Área de direito identificada: <strong>Direito Imobiliário</strong> (92% confiança).
+              Lead Score atribuído: <strong>72/100</strong>. Pasta OneDrive criada automaticamente.
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-time">14:16</div>
+          <div class="timeline-icon whatsapp"><svg><use href="#i-message"/></svg></div>
+          <div class="timeline-content">
+            <div class="timeline-meta"><strong>WhatsApp</strong> · João Pereira → Beatriz IA</div>
+            <div class="timeline-text">
+              "Sim, é em Lisboa. O inquilino não paga há 4 meses. O que posso fazer?"
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-time">14:14</div>
+          <div class="timeline-icon whatsapp"><svg><use href="#i-message"/></svg></div>
+          <div class="timeline-content">
+            <div class="timeline-meta"><strong>WhatsApp</strong> · Beatriz IA → João Pereira</div>
+            <div class="timeline-text">
+              "Olá! Obrigada pelo contacto. Para o ajudar, pode dizer onde se localiza o imóvel
+              e há quanto tempo dura a situação?"
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-time">14:12</div>
+          <div class="timeline-icon whatsapp"><svg><use href="#i-message"/></svg></div>
+          <div class="timeline-content">
+            <div class="timeline-meta"><strong>WhatsApp</strong> · João Pereira → ImoLawyers</div>
+            <div class="timeline-text">
+              "Boa tarde, preciso de ajuda jurídica. Tenho um problema com um arrendamento."
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ TAB DOCUMENTOS ════════════ -->
+    <div id="tab-documentos" class="tab-content">
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-icon"><svg><use href="#i-file"/></svg></div>
+          <div class="empty-title">Ainda sem documentos</div>
+          <p class="empty-text">
+            Quando o cliente enviar documentos por WhatsApp ou email, ficam aqui automaticamente
+            e na pasta OneDrive da lead.
+          </p>
+          <div class="row gap-2" style="justify-content: center;">
+            <button class="btn btn-primary">
+              <svg class="btn-icon"><use href="#i-message"/></svg>
+              Pedir documentos por WhatsApp
+            </button>
+            <button class="btn">
+              <svg class="btn-icon"><use href="#i-plus"/></svg>
+              Carregar manualmente
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ CONVERSION CTA (sticky bottom) ═══════════ -->
+    <div class="conversion-bar">
+      <div class="conversion-info">
+        <strong>Pronta para avançar?</strong> ·
+        Após reunião e adjudicação da proposta, esta lead torna-se cliente automaticamente.
+      </div>
+      <div class="conversion-actions">
+        <button class="btn">
+          <svg class="btn-icon"><use href="#i-link"/></svg>
+          Copiar link Calendly
+        </button>
+        <button class="btn btn-bronze">
+          <svg class="btn-icon"><use href="#i-arrow-right"/></svg>
+          Avançar para Reunião
+        </button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    event.target.closest('.tab').classList.add('active');
+    document.getElementById('tab-' + tabId).classList.add('active');
+  }
+</script>
+
+</body>
+</html>

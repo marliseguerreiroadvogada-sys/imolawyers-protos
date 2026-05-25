@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImoLawyers — Tarefas, Tempos & Histórico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand-black: #0c0c0c;
+    --brand-bronze: #b8895a;
+    --brand-bronze-dark: #8b6740;
+    --brand-bronze-light: #e8d5bb;
+    --brand-bronze-soft: #f5ebe0;
+    --white: #ffffff;
+    --cream: #fbfaf8;
+    --bg: #f7f5f1;
+    --bg-soft: #faf8f4;
+    --border: #e8e4dc;
+    --border-subtle: #efece5;
+    --muted: #78736c;
+    --muted-soft: #a8a39a;
+    --text: #1c1a17;
+    --heading: #0c0c0c;
+    --success: #2d6a4f;
+    --success-bg: #e0ebe4;
+    --warning: #b8895a;
+    --warning-bg: #f5ebe0;
+    --danger: #9a2a2a;
+    --danger-bg: #f0dada;
+    --info: #1e3a5f;
+    --info-bg: #dde4ee;
+    --purple: #5b3a7d;
+    --purple-bg: #e6dded;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding: 30px 24px;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; letter-spacing: -0.02em; }
+
+  .wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* === HEADER === */
+  .ficha-header {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(12,12,12,0.04);
+  }
+  .ficha-id-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .ficha-pill {
+    background: var(--brand-black);
+    color: var(--brand-bronze);
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .ficha-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--heading);
+    letter-spacing: -0.015em;
+  }
+  .ficha-meta {
+    color: var(--muted);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ficha-meta strong { color: var(--text); }
+
+  /* === STATS BAR === */
+  .stats-bar {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    box-shadow: 0 1px 3px rgba(12,12,12,0.04);
+  }
+  .stat-item {
+    border-right: 1px solid var(--border-subtle);
+    padding-right: 12px;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--heading);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: -0.02em;
+  }
+  .stat-sub {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .stat-sub.green { color: var(--success); }
+
+  /* === SECTION === */
+  .section {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(12,12,12,0.04);
+  }
+
+  .section-header {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--white) 0%, var(--cream) 100%);
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--heading);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: -0.01em;
+  }
+  .section-title-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--brand-bronze-soft);
+    color: var(--brand-bronze-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  .section-count {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--bg-soft);
+    padding: 2px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  /* === VIEW SWITCH === */
+  .view-switch {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px;
+  }
+  .view-switch button {
+    background: transparent;
+    border: none;
+    padding: 5px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 4px;
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .view-switch button.active {
+    background: var(--white);
+    color: var(--brand-black);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    font-weight: 600;
+  }
+
+  .view-switch-helper {
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+    margin-left: 8px;
+  }
+
+  /* === TABLE === */
+  .table-wrapper {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  thead th {
+    background: var(--bg-soft);
+    color: var(--muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    padding: 9px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  thead th.right { text-align: right; }
+  tbody td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: top;
+    line-height: 1.45;
+  }
+  tbody tr.expanded {
+    background: var(--bg-soft);
+  }
+  tbody tr.detail td {
+    padding: 4px 14px 12px 14px;
+    border-bottom: 2px solid var(--border);
+    background: var(--bg-soft);
+  }
+  tbody tr:not(.detail):hover td { background: var(--cream); }
+
+  .td-date {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    white-space: nowrap;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  .td-date strong { color: var(--heading); display: block; font-size: 12px; }
+  .td-task {
+    font-weight: 500;
+    color: var(--heading);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .task-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: var(--bg-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 11px;
+  }
+  .task-icon.email { background: var(--info-bg); }
+  .task-icon.phone { background: var(--warning-bg); }
+  .task-icon.meet { background: var(--purple-bg); }
+  .task-icon.analysis { background: var(--brand-bronze-soft); }
+  .task-icon.elaboration { background: var(--success-bg); }
+  .task-icon.travel { background: var(--bg); }
+
+  .td-owner-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    background: var(--brand-black);
+    color: var(--brand-bronze);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .td-time, .td-value {
+    font-family: 'JetBrains Mono', monospace;
+    text-align: right;
+    color: var(--heading);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .td-time.muted { color: var(--muted-soft); font-weight: 500; }
+  .td-status .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .pill-billable { background: var(--success-bg); color: var(--success); }
+  .pill-nonbillable { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+  /* === EXPAND BUTTON === */
+  .expand-btn {
+    width: 18px;
+    height: 18px;
+    border: none;
+    background: transparent;
+    color: var(--muted-soft);
+    cursor: pointer;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+  .expand-btn:hover { background: var(--bg); color: var(--text); }
+  .expand-btn.open { transform: rotate(90deg); color: var(--brand-bronze-dark); }
+
+  /* === DETAIL ROW === */
+  .detail-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 12px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-top: 2px;
+  }
+  .detail-block {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .detail-block-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .detail-block-label.internal { color: var(--muted); }
+  .detail-block-label.internal::before { content: '🔒'; font-size: 10px; }
+  .detail-block-label.public { color: var(--brand-bronze-dark); }
+  .detail-block-label.public::before { content: '⚡'; }
+  .detail-block-content {
+    color: var(--text);
+    background: var(--bg-soft);
+    padding: 8px 11px;
+    border-radius: 5px;
+    border-left: 2px solid var(--brand-bronze-light);
+  }
+
+  /* === CLIENT VIEW BANNER === */
+  .nh-preview-banner {
+    background: linear-gradient(135deg, var(--brand-bronze-soft) 0%, var(--cream) 100%);
+    border-bottom: 1px solid var(--brand-bronze-light);
+    padding: 10px 20px;
+    font-size: 12px;
+    color: var(--brand-bronze-dark);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nh-preview-banner strong { color: var(--brand-black); }
+
+  /* === TIMELINE === */
+  .timeline {
+    padding: 18px 20px;
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 38px;
+    top: 30px;
+    bottom: 30px;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 14px;
+    padding: 14px 0;
+    position: relative;
+  }
+
+  .timeline-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--brand-black);
+    color: var(--brand-bronze);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    border: 3px solid var(--white);
+    box-shadow: 0 0 0 2px var(--border);
+    z-index: 1;
+  }
+  .timeline-dot.current {
+    background: var(--brand-bronze);
+    color: var(--white);
+    box-shadow: 0 0 0 2px var(--brand-bronze-light), 0 0 0 6px var(--brand-bronze-soft);
+  }
+
+  .timeline-content {
+    padding-top: 2px;
+  }
+
+  .timeline-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .timeline-author {
+    font-weight: 700;
+    color: var(--heading);
+    font-size: 13px;
+  }
+  .timeline-date {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .timeline-task-tag {
+    background: var(--brand-bronze-soft);
+    color: var(--brand-bronze-dark);
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .timeline-body {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.55;
+    margin-bottom: 8px;
+  }
+
+  .timeline-next {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--info-bg);
+    color: var(--info);
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .timeline-next .arrow { color: var(--info); }
+  .timeline-next .date { font-family: 'JetBrains Mono', monospace; opacity: 0.7; }
+
+  /* === Footer mini === */
+  .footnote {
+    padding: 12px 20px;
+    background: var(--bg-soft);
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .footnote strong { color: var(--heading); }
+
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <div class="ficha-header">
+    <div class="ficha-id-row">
+      <span class="ficha-pill">#167-01</span>
+      <span class="ficha-title">Maria Ferreira · Recurso · Ação de Reivindicação</span>
+    </div>
+    <div class="ficha-meta">
+      <span>Tribunal: <strong>Lisboa · Juízo Cível 5</strong></span>
+      <span>·</span>
+      <span>Advogada: <strong>Teresa Lança</strong> (Apoio: Mónica)</span>
+      <span>·</span>
+      <span>Prazo: <strong style="color:var(--danger)">08-05-2026 (T-8)</strong></span>
+    </div>
+  </div>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-label">Total horas</div>
+      <div class="stat-value">8h 57m</div>
+      <div class="stat-sub">8 atividades</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Cobráveis</div>
+      <div class="stat-value">7h 27m</div>
+      <div class="stat-sub green">83% do total</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Receita gerada</div>
+      <div class="stat-value">€892,50</div>
+      <div class="stat-sub">+ IVA 23%</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Provisão</div>
+      <div class="stat-value">€1.500</div>
+      <div class="stat-sub">59% consumido</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Próximo passo</div>
+      <div class="stat-value" style="font-size:14px; line-height:1.3;">Aguarda resp.</div>
+      <div class="stat-sub">Solicitadores · 03-05</div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SECTION 1: REGISTO DE TAREFAS ═══════════ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <span class="section-title-icon">⏱</span>
+        Registo de Tarefas & Tempos
+        <span class="section-count">8</span>
+      </div>
+      <div style="display:flex; align-items:center;">
+        <div class="view-switch">
+          <button class="active">Vista interna</button>
+          <button>Vista cliente (NH)</button>
+        </div>
+        <span class="view-switch-helper">⚡ alterna o que aparece</span>
+      </div>
+    </div>
+
+    <div class="nh-preview-banner">
+      <span style="font-size:14px;">🔒</span>
+      <span><strong>Vista interna:</strong> equipa vê descrição detalhada + ponto de situação · cliente só vê o nome da tarefa, tempo e valor.</span>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 30px;"></th>
+            <th>Data & Hora</th>
+            <th>Tarefa <em style="font-weight:400; text-transform:none; color:var(--muted-soft); font-size:10px;">(pública)</em></th>
+            <th>Quem</th>
+            <th class="right">Tempo</th>
+            <th class="right">Valor</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <!-- Row 1 — expanded -->
+          <tr class="expanded">
+            <td><button class="expand-btn open">▶</button></td>
+            <td class="td-date"><strong>30 Abr</strong>14:30 — 14:45</td>
+            <td><div class="td-task"><span class="task-icon email">✉️</span> Envio de email a Solicitadores</div></td>
+            <td><span class="td-owner-avatar" title="Mónica Piteira">MP</span></td>
+            <td class="td-time">15 min</td>
+            <td class="td-value">€37,50</td>
+            <td class="td-status"><span class="pill pill-billable">● Cobrável</span></td>
+          </tr>
+          <tr class="detail">
+            <td></td>
+            <td colspan="6">
+              <div class="detail-content">
+                <div class="detail-block">
+                  <div class="detail-block-label internal">Descrição interna · só equipa</div>
+                  <div class="detail-block-content">Enviado email aos solicitadores com pedido de esclarecimento sobre o despacho de 25/04. Aguardamos resposta antes de avançar com a contestação.</div>
+                </div>
+                <div class="detail-block">
+                  <div class="detail-block-label public">Ponto de situação · histórico</div>
+                  <div class="detail-block-content">Pedido de esclarecimento enviado aos solicitadores. Cliente foi informada. Prazo de contestação continua 08-05 (T-8).</div>
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Row 2 -->
+          <tr>
+            <td><button class="expand-btn">▶</button></td>
+            <td class="td-date"><strong>28 Abr</strong>16:00 — 16:45</td>
+            <td><div class="td-task"><span class="task-icon meet">🎙</span> Reunião com Cliente (Teams)</div></td>
+            <td><span class="td-owner-avatar" title="Marlise Guerreiro">MG</span></td>
+            <td class="td-time">45 min</td>
+            <td class="td-value">€112,50</td>
+            <td class="td-status"><span class="pill pill-billable">● Cobrável</span></td>
+          </tr>
+
+          <!-- Row 3 -->
+          <tr>
+            <td><button class="expand-btn">▶</button></td>
+            <td class="td-date"><strong>26 Abr</strong>09:30 — 10:00</td>
+            <td><div class="td-task"><span class="task-icon analysis">📄</span> Análise de despacho do tribunal</div></td>
+            <td><span class="td-owner-avatar" title="Teresa Lança">TL</span></td>
+            <td class="td-time">30 min</td>
+            <td class="td-value">€75,00</td>
+            <td class="td-status"><span class="pill pill-billable">● Cobrável</span></td>
+          </tr>
+
+          <!-- Row 4 -->
+          <tr>
+            <td><button class="expand-btn">▶</button></td>
+            <td class="td-date"><strong>25 Abr</strong>11:20 — 11:32</td>
+            <td><div class="td-task"><span class="task-icon phone">📞</span> Telefonema com Cliente</div></td>
+            <td><span class="td-owner-avatar" title="Marlise Guerreiro">MG</span></td>
+            <td class="td-time">12 min</td>
+            <td class="td-value">€30,00</td>
+            <td class="td-status"><span class="pill pill-billable">● Cobrável</span></td>
+          </tr>
+
+          <!-- Row 5 -->
+          <tr>
+            <td><button class="expand-btn">▶</button></td>
+            <td class="td-date"><strong>25 Abr</strong>10:00 — 11:30</td>
+            <td><div class="td-task"><span class="task-icon travel">🚗</span> Deslocação à Conservatória</div></td>
+            <td><span class="td-owner-avatar" title="Mónica Piteira">MP</span></td>
+            <td class="td-time muted">1h 30m</td>
+            <td class="td-value" style="color:var(--muted-soft)">—</td>
+            <td class="td-status"><span class="pill pill-nonbillable">Não cobrável</span></td>
+          </tr>
+
+          <!-- Row 6 -->
+          <tr>
+            <td><button class="expand-btn">▶</button></td>
+            <td class="td-date"><strong>22 Abr</strong>14:00 — 16:15</td>
+            <td><div class="td-task"><span class="task-icon elaboration">📝</span> Elaboração de minuta de recurso</div></td>
+            <td><span class="td-owner-avatar" title="Teresa Lança">TL</span></td>
+            <td class="td-time">2h 15m</td>
+            <td class="td-value">€337,50</td>
+            <td class="td-status"><span class="pill pill-billable">● Cobrável</span></td>
+          </tr>
+
+          <!-- Row 7 -->
+          <tr>
+            <td><button class="expand-btn">▶</button></td>
+            <td class="td-date"><strong>18 Abr</strong>11:00 — 12:00</td>
+            <td><div class="td-task"><span class="task-icon analysis">📄</span> Análise de documentação</div></td>
+            <td><span class="td-owner-avatar" title="Teresa Lança">TL</span></td>
+            <td class="td-time">1h 00m</td>
+            <td class="td-value">€150,00</td>
+            <td class="td-status"><span class="pill pill-billable">● Cobrável</span></td>
+          </tr>
+
+          <!-- Row 8 -->
+          <tr>
+            <td><button class="expand-btn">▶</button></td>
+            <td class="td-date"><strong>15 Abr</strong>09:00 — 10:00</td>
+            <td><div class="td-task"><span class="task-icon meet">🎙</span> Reunião de kick-off</div></td>
+            <td><span class="td-owner-avatar" title="Marlise + Teresa">MG</span></td>
+            <td class="td-time">1h 00m</td>
+            <td class="td-value">€150,00</td>
+            <td class="td-status"><span class="pill pill-billable">● Cobrável</span></td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footnote">
+      <span>📥</span>
+      <span><strong>Exportar para NH:</strong> ao gerar Nota de Honorários para o cliente, só aparecem as colunas <em>Data · Tarefa · Tempo · Valor</em>. A descrição interna e o ponto de situação ficam <strong>invisíveis</strong> ao cliente.</span>
+    </div>
+  </div>
+
+  <!-- ═══════════ SECTION 2: HISTÓRICO DE PONTOS DE SITUAÇÃO ═══════════ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <span class="section-title-icon">⚡</span>
+        Histórico de Pontos de Situação
+        <span class="section-count">6 entradas</span>
+      </div>
+      <span class="view-switch-helper" style="margin:0;">cronológico · mais recente em cima</span>
+    </div>
+
+    <div class="timeline">
+
+      <div class="timeline-item">
+        <div class="timeline-dot current" title="Mónica Piteira">MP</div>
+        <div class="timeline-content">
+          <div class="timeline-head">
+            <span class="timeline-author">Mónica Piteira</span>
+            <span class="timeline-date">30 Abr · 14:45</span>
+            <span class="timeline-task-tag">✉️ Envio email Solicitadores</span>
+          </div>
+          <div class="timeline-body">
+            Pedido de esclarecimento enviado aos solicitadores. Cliente foi informada. Prazo de contestação continua 08-05 (T-8). Necessário acompanhar resposta nos próximos 3 dias.
+          </div>
+          <div class="timeline-next">
+            <span class="arrow">→</span>
+            Próximo passo: Acompanhar resposta dos solicitadores
+            <span class="date">03-05</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" title="Marlise Guerreiro">MG</div>
+        <div class="timeline-content">
+          <div class="timeline-head">
+            <span class="timeline-author">Marlise Guerreiro</span>
+            <span class="timeline-date">28 Abr · 16:45</span>
+            <span class="timeline-task-tag">🎙 Reunião com Cliente</span>
+          </div>
+          <div class="timeline-body">
+            Cliente confirma estratégia do recurso e abordagem conservadora. Pediu follow-up sobre custas processuais. Foi explicado que custas dependem da decisão final.
+          </div>
+          <div class="timeline-next">
+            <span class="arrow">→</span>
+            Próximo passo: Enviar minuta para validação interna
+            <span class="date">01-05</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" title="Teresa Lança">TL</div>
+        <div class="timeline-content">
+          <div class="timeline-head">
+            <span class="timeline-author">Teresa Lança</span>
+            <span class="timeline-date">26 Abr · 10:00</span>
+            <span class="timeline-task-tag">📄 Análise despacho</span>
+          </div>
+          <div class="timeline-body">
+            Despacho do tribunal de 24/04 aceita os pedidos preliminares. Estratégia mantém-se. Resta clarificar pontos com os solicitadores antes da contestação.
+          </div>
+          <div class="timeline-next">
+            <span class="arrow">→</span>
+            Próximo passo: Pedir esclarecimentos aos solicitadores
+            <span class="date">30-04</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" title="Marlise Guerreiro">MG</div>
+        <div class="timeline-content">
+          <div class="timeline-head">
+            <span class="timeline-author">Marlise Guerreiro</span>
+            <span class="timeline-date">25 Abr · 11:32</span>
+            <span class="timeline-task-tag">📞 Telefonema Cliente</span>
+          </div>
+          <div class="timeline-body">
+            Esclarecimento dado sobre prazo de recurso. Cliente tranquila e confiante. Mantém prazo de 08-05 como referência.
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" title="Teresa Lança">TL</div>
+        <div class="timeline-content">
+          <div class="timeline-head">
+            <span class="timeline-author">Teresa Lança</span>
+            <span class="timeline-date">22 Abr · 16:15</span>
+            <span class="timeline-task-tag">📝 Elaboração minuta</span>
+          </div>
+          <div class="timeline-body">
+            Minuta de recurso pronta para validação interna. Argumentação focada na questão da posse e da boa-fé. Necessária revisão da Marlise antes de envio à cliente.
+          </div>
+          <div class="timeline-next">
+            <span class="arrow">→</span>
+            Próximo passo: Validar minuta com Marlise
+            <span class="date">23-04</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" title="Marlise Guerreiro">MG</div>
+        <div class="timeline-content">
+          <div class="timeline-head">
+            <span class="timeline-author">Marlise Guerreiro</span>
+            <span class="timeline-date">15 Abr · 10:00</span>
+            <span class="timeline-task-tag">🎙 Reunião kick-off</span>
+          </div>
+          <div class="timeline-body">
+            Reunião inicial concluída. Cliente confirma representação. Provisão de €1.500 aceite. Estratégia conservadora acordada. Equipa: Teresa (principal) + Mónica (apoio).
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footnote">
+      <span>🔒</span>
+      <span>O histórico de pontos de situação é <strong>interno</strong> — não é exportado para a Nota de Honorários. Serve para a equipa manter contexto entre intervenções e para auditoria.</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

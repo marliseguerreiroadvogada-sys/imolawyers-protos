@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Atendimento WhatsApp — Imolawyers</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+  :root {
+    --green:#1D9E75; --green-light:#E1F5EE; --green-dark:#0F6E56;
+    --blue:#185FA5; --blue-light:#E6F1FB;
+    --amber:#BA7517; --amber-light:#FAEEDA;
+    --red:#A32D2D; --red-light:#FCEBEB;
+    --purple:#534AB7; --purple-light:#EEEDFE;
+    --bg:#F5F4F0; --surface:#FFFFFF;
+    --border:#E8E6E0; --border2:#D0CEC8;
+    --text1:#1A1A18; --text2:#5A5852; --text3:#9A9890;
+    --radius:10px; --radius-sm:6px; --radius-lg:16px;
+    --shadow:0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md:0 4px 12px rgba(0,0,0,0.1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text1);height:100vh;overflow:hidden}
+  button{font-family:inherit;cursor:pointer}
+  input,textarea{font-family:inherit}
+  ::-webkit-scrollbar{width:4px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ─── CONFIG ──────────────────────────────────────────────────────────────────
+const API = 'http://localhost:3001';
+const AGENTS = [
+  { id:'beatriz-1', name:'Beatriz IA', avatar:'B1', color:'#9FE1CB', text:'#0F6E56', type:'ai',  desc:'Clone IA da Beatriz — Atendimento Geral' },
+  { id:'beatriz-2', name:'Beatriz IA 2', avatar:'B2', color:'#CECBF6', text:'#3C3489', type:'ai',  desc:'Clone IA da Beatriz — Vendas & Leads' },
+  { id:'beatriz-3', name:'Beatriz IA 3', avatar:'B3', color:'#FAC775', text:'#633806', type:'ai',  desc:'Clone IA da Beatriz — Suporte Técnico' },
+  { id:'ana',       name:'Ana',        avatar:'AN', color:'#B5D4F4', text:'#185FA5', type:'human', desc:'Agente Humana' },
+  { id:'rui',       name:'Rui',        avatar:'RU', color:'#F5C4B3', text:'#993C1D', type:'human', desc:'Agente Humano' },
+];
+
+const TEMPLATES = [
+  { id:1, cat:'Saudação',    text:'Olá! Obrigado por entrar em contacto. Como posso ajudar?' },
+  { id:2, cat:'Saudação',    text:'Bom dia! Estou aqui para o ajudar. Pode descrever o seu problema?' },
+  { id:3, cat:'Aguardar',    text:'Obrigado pela sua paciência. Estou a verificar e respondo em breve.' },
+  { id:4, cat:'Resolução',   text:'O seu caso foi resolvido com sucesso. Qualquer dúvida, estou aqui!' },
+  { id:5, cat:'Devolução',   text:'Para iniciar a devolução, precisamos do número de encomenda e motivo.' },
+  { id:6, cat:'Encerramento',text:'Obrigado por contactar o nosso suporte. Tenha um excelente dia!' },
+  { id:7, cat:'Reembolso',   text:'O reembolso será processado em 5 dias úteis para o método original.' },
+];
+
+// MOCK data (substituir por API real)
+const MOCK_CONVS = [
+  { id:'351912345678', contact:{name:'Maria Ferreira',phone:'+351 912 345 678'}, agent:'beatriz-1', origem:'WhatsApp — Google', status:'open', crmSent:true,  unread:0,  updatedAt:'2026-04-04T14:32:00Z',
+    messages:[
+      {dir:'in', text:'Olá! Gostaria de saber o estado da minha encomenda.',    textEN:'Hello! I would like to know the status of my order.',   time:'14:28'},
+      {dir:'out',text:'Bom dia, Maria! Vou verificar isso para si.',            textEN:'Good morning, Maria! I will check that for you.',        time:'14:29'},
+      {dir:'in', text:'A encomenda foi enviada ontem, rastreio PT123456789.',   textEN:'The order was shipped yesterday, tracking PT123456789.',  time:'14:31'},
+      {dir:'out',text:'Perfeito! Qualquer dúvida estou aqui.',                  textEN:'Perfect! Any question, I am here.',                      time:'14:32'},
+    ]},
+  { id:'351963456789', contact:{name:'João Santos',phone:'+351 963 456 789'}, agent:'beatriz-2', origem:'WhatsApp — Instagram', status:'open', crmSent:false, unread:2,  updatedAt:'2026-04-04T13:15:00Z',
+    messages:[
+      {dir:'in', text:'Boa tarde! Preciso de devolver um produto.',             textEN:'Good afternoon! I need to return a product.',            time:'13:10'},
+      {dir:'out',text:'Claro! Pode descrever o motivo da devolução?',          textEN:'Of course! Can you describe the reason for the return?', time:'13:12'},
+      {dir:'in', text:'O produto chegou danificado.',                          textEN:'The product arrived damaged.',                           time:'13:14'},
+    ]},
+  { id:'351934567890', contact:{name:'Ana Costa',phone:'+351 934 567 890'}, agent:'ana', origem:'Cliente recorrente', status:'resolved', crmSent:true,  unread:0,  updatedAt:'2026-04-04T11:50:00Z',
+    messages:[
+      {dir:'in', text:'Tenho uma dúvida sobre a fatura.',                      textEN:'I have a question about the invoice.',                   time:'11:40'},
+      {dir:'out',text:'Diga, como posso ajudar?',                              textEN:'Go ahead, how can I help?',                             time:'11:42'},
+      {dir:'in', text:'Já foi resolvido, obrigada!',                           textEN:'It was already resolved, thank you!',                   time:'11:50'},
+    ]},
+  { id:'351916678901', contact:{name:'Pedro Alves',phone:'+351 916 678 901'}, agent:'beatriz-3', origem:'Email → WhatsApp', status:'open', crmSent:false, unread:0,  updatedAt:'2026-04-04T10:22:00Z',
+    messages:[
+      {dir:'in', text:'Quando é que recebo o meu reembolso?',                  textEN:'When will I receive my refund?',                        time:'10:20'},
+      {dir:'out',text:'O reembolso demora até 5 dias úteis.',                  textEN:'The refund takes up to 5 business days.',               time:'10:22'},
+    ]},
+];
+
+// ─── LEAD ALERTS (Agente IA de Análise) ─────────────────────────────────────
+const LEAD_ALERTS = [
+  { id:'a1', lead:'João Santos', phone:'+351 963 456 789', days:3, reason:'Sem follow-up após produto danificado', urgency:'high',   suggestion:'Olá João! Ainda a aguardar a sua resposta sobre a devolução. Posso ajudar?' },
+  { id:'a2', lead:'Pedro Alves', phone:'+351 916 678 901', days:2, reason:'Aguarda reembolso — pode estar insatisfeito', urgency:'medium', suggestion:'Olá Pedro! O seu reembolso está a ser processado. Alguma questão?' },
+  { id:'a3', lead:'Sofia Nunes', phone:'+351 961 111 222', days:5, reason:'Lead nova sem primeiro contacto', urgency:'high',   suggestion:'Olá Sofia! Obrigado pelo seu interesse. Como posso ajudar?' },
+];
+
+// ─── COMPONENTS ──────────────────────────────────────────────────────────────
+
+function Avatar({ agent, size=34 }) {
+  const a = AGENTS.find(x=>x.id===agent) || { avatar:'?', color:'#D3D1C7', text:'#444' };
+  return (
+    <div style={{width:size,height:size,borderRadius:'50%',background:a.color,color:a.text,
+      display:'flex',alignItems:'center',justifyContent:'center',fontSize:size*0.32,
+      fontWeight:600,flexShrink:0,fontFamily:'DM Mono'}}>
+      {a.avatar}
+    </div>
+  );
+}
+
+function Tag({ status }) {
+  const map = { open:{bg:'#E1F5EE',color:'#0F6E56',label:'em aberto'}, resolved:{bg:'#E8E6E0',color:'#5A5852',label:'resolvido'}, waiting:{bg:'#FAEEDA',color:'#BA7517',label:'aguardar'} };
+  const s = map[status] || map.open;
+  return <span style={{fontSize:10,padding:'2px 8px',borderRadius:20,background:s.bg,color:s.color,fontWeight:500}}>{s.label}</span>;
+}
+
+function UrgencyDot({ urgency }) {
+  const c = urgency==='high'?'#A32D2D': urgency==='medium'?'#BA7517':'#1D9E75';
+  return <span style={{width:7,height:7,borderRadius:'50%',background:c,display:'inline-block',marginRight:6}}/>;
+}
+
+// ─── SIDEBAR ──────────────────────────────────────────────────────────────────
+function Sidebar({ convs, active, onSelect, tab, onTab, alerts }) {
+  const [search, setSearch] = useState('');
+  const filtered = convs.filter(c=>c.contact.name.toLowerCase().includes(search.toLowerCase()));
+  const totalUnread = convs.reduce((s,c)=>s+c.unread,0);
+
+  return (
+    <div style={{width:272,background:var_surface,borderRight:`1px solid var(--border)`,display:'flex',flexDirection:'column',height:'100vh'}}>
+      {/* Header */}
+      <div style={{padding:'16px 16px 12px',borderBottom:`1px solid var(--border)`}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
+          <div style={{display:'flex',alignItems:'center',gap:8}}>
+            <div style={{width:28,height:28,borderRadius:8,background:'#E1F5EE',display:'flex',alignItems:'center',justifyContent:'center'}}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="#1D9E75"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.558 4.116 1.531 5.847L.057 23.57a.5.5 0 0 0 .608.65l5.995-1.576A11.94 11.94 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
+            </div>
+            <span style={{fontSize:14,fontWeight:600,color:'var(--text1)'}}>Atendimento</span>
+          </div>
+          {totalUnread>0 && <span style={{fontSize:11,padding:'2px 7px',borderRadius:20,background:'var(--green)',color:'#fff',fontWeight:600}}>{totalUnread}</span>}
+        </div>
+        {/* Tabs */}
+        <div style={{display:'flex',gap:4,background:'var(--bg)',borderRadius:'var(--radius-sm)',padding:3}}>
+          {[['chat','Conversas'],['alerts','Alertas IA'],['agents','Agentes']].map(([t,l])=>(
+            <button key={t} onClick={()=>onTab(t)} style={{flex:1,padding:'5px 4px',fontSize:11,fontWeight:500,border:'none',borderRadius:4,
+              background:tab===t?'var(--surface)':'transparent',color:tab===t?'var(--text1)':'var(--text2)',
+              cursor:'pointer',position:'relative'}}>
+              {l}
+              {t==='alerts'&&alerts.length>0&&<span style={{position:'absolute',top:2,right:2,width:6,height:6,borderRadius:'50%',background:'var(--red)' }}/>}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {tab==='chat' && <>
+        <div style={{padding:'8px 12px',borderBottom:`1px solid var(--border)`}}>
+          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Pesquisar..." style={{width:'100%',padding:'6px 10px',border:`1px solid var(--border)`,borderRadius:'var(--radius-sm)',background:'var(--bg)',color:'var(--text1)',fontSize:12,outline:'none'}}/>
+        </div>
+        <div style={{overflowY:'auto',flex:1}}>
+          {filtered.map(c=>(
+            <ConvItem key={c.id} conv={c} active={active===c.id} onClick={()=>onSelect(c.id)}/>
+          ))}
+        </div>
+      </>}
+
+      {tab==='alerts' && <AlertsList alerts={alerts}/>}
+      {tab==='agents' && <AgentsList/>}
+    </div>
+  );
+}
+
+function ConvItem({ conv, active, onClick }) {
+  const last = conv.messages[conv.messages.length-1];
+  const time = new Date(conv.updatedAt).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+  const agent = AGENTS.find(a=>a.id===conv.agent);
+  return (
+    <div onClick={onClick} style={{display:'flex',alignItems:'center',gap:10,padding:'10px 14px',cursor:'pointer',
+      background:active?'var(--green-light)':'transparent',borderBottom:`1px solid var(--border)`,transition:'background 0.1s'}}>
+      <Avatar agent={conv.agent} size={36}/>
+      <div style={{flex:1,minWidth:0}}>
+        <div style={{display:'flex',alignItems:'center',gap:5,marginBottom:2}}>
+          <span style={{fontSize:13,fontWeight:500,color:'var(--text1)'}}>{conv.contact.name}</span>
+          {agent?.type==='ai' && <span style={{fontSize:9,padding:'1px 5px',borderRadius:10,background:'var(--purple-light)',color:'var(--purple)',fontWeight:600}}>IA</span>}
+        </div>
+        <div style={{fontSize:11,color:'var(--text2)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{last?.text}</div>
+      </div>
+      <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:4,flexShrink:0}}>
+        <span style={{fontSize:10,color:'var(--text3)'}}>{time}</span>
+        {conv.unread>0 && <span style={{width:16,height:16,borderRadius:'50%',background:'var(--green)',color:'#fff',fontSize:9,fontWeight:700,display:'flex',alignItems:'center',justifyContent:'center'}}>{conv.unread}</span>}
+        {conv.crmSent && <span style={{fontSize:9,color:'var(--green)'}}>✓ CRM</span>}
+      </div>
+    </div>
+  );
+}
+
+function AlertsList({ alerts }) {
+  const [dismissed, setDismissed] = useState([]);
+  const visible = alerts.filter(a=>!dismissed.includes(a.id));
+  return (
+    <div style={{overflowY:'auto',flex:1,padding:12,display:'flex',flexDirection:'column',gap:8}}>
+      <div style={{fontSize:11,fontWeight:600,color:'var(--text2)',marginBottom:4,textTransform:'uppercase',letterSpacing:'0.06em'}}>
+        Agente IA — {visible.length} alertas activos
+      </div>
+      {visible.map(a=>(
+        <div key={a.id} style={{background:'var(--surface)',border:`1px solid var(--border)`,borderRadius:'var(--radius)',padding:'10px 12px',position:'relative'}}>
+          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:5}}>
+            <UrgencyDot urgency={a.urgency}/>
+            <span style={{fontSize:12,fontWeight:600,color:'var(--text1)'}}>{a.lead}</span>
+            <span style={{marginLeft:'auto',fontSize:10,color:a.urgency==='high'?'var(--red)':'var(--amber)',fontWeight:600}}>{a.days}d sem contacto</span>
+          </div>
+          <div style={{fontSize:11,color:'var(--text2)',marginBottom:7,lineHeight:1.4}}>{a.reason}</div>
+          <div style={{background:'var(--bg)',borderRadius:'var(--radius-sm)',padding:'6px 8px',fontSize:11,color:'var(--text1)',fontStyle:'italic',marginBottom:7,lineHeight:1.4}}>
+            💬 "{a.suggestion}"
+          </div>
+          <div style={{display:'flex',gap:6}}>
+            <button onClick={()=>setDismissed(d=>[...d,a.id])} style={{flex:1,padding:'4px 0',fontSize:11,border:`1px solid var(--border)`,borderRadius:'var(--radius-sm)',background:'transparent',color:'var(--text2)'}}>Ignorar</button>
+            <button style={{flex:1,padding:'4px 0',fontSize:11,border:`1px solid var(--green)`,borderRadius:'var(--radius-sm)',background:'var(--green-light)',color:'var(--green-dark)',fontWeight:500}}>Contactar</button>
+          </div>
+        </div>
+      ))}
+      {visible.length===0 && <div style={{textAlign:'center',color:'var(--text3)',fontSize:12,marginTop:24}}>Sem alertas activos</div>}
+    </div>
+  );
+}
+
+function AgentsList() {
+  return (
+    <div style={{overflowY:'auto',flex:1,padding:12,display:'flex',flexDirection:'column',gap:8}}>
+      <div style={{fontSize:11,fontWeight:600,color:'var(--text2)',marginBottom:4,textTransform:'uppercase',letterSpacing:'0.06em'}}>Equipa de Atendimento</div>
+      {AGENTS.map(a=>(
+        <div key={a.id} style={{background:'var(--surface)',border:`1px solid var(--border)`,borderRadius:'var(--radius)',padding:'10px 12px',display:'flex',alignItems:'center',gap:10}}>
+          <div style={{width:36,height:36,borderRadius:'50%',background:a.color,color:a.text,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:600,fontFamily:'DM Mono'}}>{a.avatar}</div>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{display:'flex',alignItems:'center',gap:6}}>
+              <span style={{fontSize:13,fontWeight:500}}>{a.name}</span>
+              {a.type==='ai'&&<span style={{fontSize:9,padding:'1px 5px',borderRadius:10,background:'var(--purple-light)',color:'var(--purple)',fontWeight:600}}>IA Clone</span>}
+            </div>
+            <div style={{fontSize:11,color:'var(--text2)'}}>{a.desc}</div>
+          </div>
+          <div style={{width:8,height:8,borderRadius:'50%',background:a.type==='ai'?'var(--green)':'var(--blue)'}}/>
+        </div>
+      ))}
+      <div style={{marginTop:8,padding:'10px 12px',border:`1px dashed var(--border2)`,borderRadius:'var(--radius)',textAlign:'center'}}>
+        <div style={{fontSize:12,color:'var(--text2)',marginBottom:4}}>Adicionar clone da Beatriz</div>
+        <button style={{padding:'5px 14px',fontSize:11,border:`1px solid var(--green)`,borderRadius:'var(--radius-sm)',background:'var(--green-light)',color:'var(--green-dark)',fontWeight:500}}>+ Novo Agente IA</button>
+      </div>
+    </div>
+  );
+}
+
+// ─── CHAT AREA ────────────────────────────────────────────────────────────────
+function ChatArea({ conv, onUpdate }) {
+  const [tab, setTab] = useState('chat');
+  const [translate, setTranslate] = useState(true);
+  const [input, setInput] = useState('');
+  const [toastMsg, setToastMsg] = useState('');
+  const [showToast, setShowToast] = useState(false);
+  const [emailModal, setEmailModal] = useState(false);
+  const [emailTo, setEmailTo] = useState('');
+  const messagesRef = useRef(null);
+
+  useEffect(()=>{ if(messagesRef.current) messagesRef.current.scrollTop=messagesRef.current.scrollHeight; },[conv?.messages]);
+
+  const toast = (msg) => { setToastMsg(msg); setShowToast(true); setTimeout(()=>setShowToast(false),3000); };
+
+  const sendMsg = () => {
+    if(!input.trim()) return;
+    const newMsg = { dir:'out', text:input, textEN:'[Traduzindo...]', time:new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}) };
+    onUpdate({ ...conv, messages:[...conv.messages, newMsg] });
+    setInput('');
+  };
+
+  const useTemplate = (text) => { setInput(text); setTab('chat'); };
+
+  const sendClickUp = () => {
+    if(conv.crmSent){ toast('Já enviado para o ClickUp'); return; }
+    onUpdate({ ...conv, crmSent:true });
+    toast('Enviado para ClickUp — Painel de Leads ✓');
+  };
+
+  const sendOutlook = () => {
+    if(!emailTo){ setEmailModal(true); return; }
+    toast(`Email enviado via Outlook para ${emailTo} ✓`);
+    setEmailModal(false); setEmailTo('');
+  };
+
+  const agent = AGENTS.find(a=>a.id===conv.agent);
+  const caseSummary = conv.status==='resolved' ? 'Caso encerrado e resolvido.' :
+    conv.messages.some(m=>m.text.includes('devolução')||m.text.includes('danificado')) ? 'Pedido de devolução por produto danificado. A aguardar confirmação.' :
+    conv.messages.some(m=>m.text.includes('encomenda')) ? 'Dúvida sobre estado de encomenda. Resolvido com rastreio.' :
+    conv.messages.some(m=>m.text.includes('reembolso')) ? 'Cliente aguarda reembolso. Prazo de 5 dias comunicado.' : 'Atendimento em curso.';
+
+  return (
+    <div style={{flex:1,display:'flex',flexDirection:'column',height:'100vh',position:'relative'}}>
+      {/* Header */}
+      <div style={{padding:'12px 20px',background:'var(--surface)',borderBottom:`1px solid var(--border)`,display:'flex',alignItems:'center',gap:12}}>
+        <Avatar agent={conv.agent} size={38}/>
+        <div style={{flex:1}}>
+          <div style={{display:'flex',alignItems:'center',gap:8}}>
+            <span style={{fontSize:15,fontWeight:600}}>{conv.contact.name}</span>
+            <Tag status={conv.status}/>
+            {agent?.type==='ai'&&<span style={{fontSize:10,padding:'2px 7px',borderRadius:20,background:'var(--purple-light)',color:'var(--purple)',fontWeight:600}}>Beatriz IA</span>}
+          </div>
+          <div style={{fontSize:11,color:'var(--text2)'}}>{conv.contact.phone} · {conv.origem} · {agent?.name}</div>
+        </div>
+        <div style={{display:'flex',gap:6,alignItems:'center'}}>
+          <button onClick={()=>setEmailModal(true)} style={{display:'flex',alignItems:'center',gap:5,padding:'6px 11px',fontSize:11,fontWeight:500,border:`1px solid var(--blue)`,borderRadius:'var(--radius-sm)',background:'transparent',color:'var(--blue)'}}>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+            Outlook
+          </button>
+          <button onClick={sendClickUp} style={{display:'flex',alignItems:'center',gap:5,padding:'6px 11px',fontSize:11,fontWeight:500,
+            border:`1px solid ${conv.crmSent?'var(--border)':'var(--green)'}`,borderRadius:'var(--radius-sm)',
+            background:conv.crmSent?'var(--bg)':'transparent',color:conv.crmSent?'var(--text2)':'var(--green)'}}>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            {conv.crmSent?'No ClickUp':'ClickUp'}
+          </button>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div style={{display:'flex',background:'var(--surface)',borderBottom:`1px solid var(--border)`,padding:'0 20px',gap:0}}>
+        {[['chat','Conversa'],['templates','Mensagens modelo'],['summary','Resumo & CRM']].map(([t,l])=>(
+          <button key={t} onClick={()=>setTab(t)} style={{padding:'9px 14px',fontSize:12,fontWeight:500,border:'none',background:'transparent',cursor:'pointer',
+            color:tab===t?'var(--green)':'var(--text2)',borderBottom:`2px solid ${tab===t?'var(--green)':'transparent'}`,transition:'all 0.15s'}}>
+            {l}
+          </button>
+        ))}
+      </div>
+
+      {/* Chat tab */}
+      {tab==='chat' && <>
+        <div ref={messagesRef} style={{flex:1,overflowY:'auto',padding:'16px 20px',display:'flex',flexDirection:'column',gap:10,background:'var(--bg)'}}>
+          {conv.messages.map((m,i)=>(
+            <div key={i} style={{display:'flex',flexDirection:'column',alignSelf:m.dir==='out'?'flex-end':'flex-start',maxWidth:'68%'}}>
+              <div style={{padding:'9px 13px',borderRadius:m.dir==='out'?'14px 14px 4px 14px':'14px 14px 14px 4px',
+                background:m.dir==='out'?'var(--green)':'var(--surface)',
+                color:m.dir==='out'?'#fff':'var(--text1)',
+                border:m.dir==='in'?`1px solid var(--border)`:'none',
+                boxShadow:m.dir==='in'?'var(--shadow)':'none'}}>
+                <div style={{fontSize:13,lineHeight:1.5}}>{m.text}</div>
+                {translate && <div style={{fontSize:10,marginTop:4,paddingTop:4,borderTop:`1px solid ${m.dir==='out'?'rgba(255,255,255,0.25)':'var(--border)'}`,opacity:0.75,fontStyle:'italic'}}>{m.textEN}</div>}
+                <div style={{fontSize:10,opacity:0.55,marginTop:3,textAlign:m.dir==='out'?'right':'left'}}>{m.time}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        {/* Input */}
+        <div style={{padding:'12px 20px',background:'var(--surface)',borderTop:`1px solid var(--border)`}}>
+          <div style={{display:'flex',alignItems:'center',gap:7,marginBottom:8}}>
+            <div onClick={()=>setTranslate(t=>!t)} style={{width:28,height:16,borderRadius:8,background:translate?'var(--green)':'var(--border2)',position:'relative',cursor:'pointer',transition:'background 0.2s'}}>
+              <div style={{width:12,height:12,borderRadius:'50%',background:'#fff',position:'absolute',top:2,left:translate?14:2,transition:'left 0.2s'}}/>
+            </div>
+            <span style={{fontSize:11,color:translate?'var(--green)':'var(--text2)',fontWeight:translate?500:400}}>Tradução automática PT → EN</span>
+          </div>
+          <div style={{display:'flex',gap:8}}>
+            <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==='Enter'&&sendMsg()}
+              placeholder="Escreve em português..." style={{flex:1,padding:'9px 14px',border:`1px solid var(--border)`,borderRadius:24,background:'var(--bg)',color:'var(--text1)',fontSize:13,outline:'none'}}/>
+            <button onClick={sendMsg} style={{width:38,height:38,borderRadius:'50%',background:'var(--green)',border:'none',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="white"><path d="M22 2L11 13M22 2L15 22 11 13 2 9l20-7z"/></svg>
+            </button>
+          </div>
+        </div>
+      </>}
+
+      {/* Templates tab */}
+      {tab==='templates' && (
+        <div style={{flex:1,overflowY:'auto',padding:16,background:'var(--bg)',display:'flex',flexDirection:'column',gap:8}}>
+          <div style={{fontSize:11,fontWeight:600,color:'var(--text2)',marginBottom:4,textTransform:'uppercase',letterSpacing:'0.05em'}}>Seleciona e enviar com um clique</div>
+          {TEMPLATES.map(t=>(
+            <div key={t.id} style={{background:'var(--surface)',border:`1px solid var(--border)`,borderRadius:'var(--radius)',padding:'10px 14px',display:'flex',alignItems:'flex-start',gap:12}}>
+              <div style={{flex:1}}>
+                <div style={{fontSize:10,fontWeight:600,color:'var(--green)',marginBottom:3,textTransform:'uppercase',letterSpacing:'0.04em'}}>{t.cat}</div>
+                <div style={{fontSize:13,color:'var(--text1)',lineHeight:1.5}}>{t.text}</div>
+              </div>
+              <button onClick={()=>useTemplate(t.text)} style={{flexShrink:0,padding:'5px 12px',fontSize:11,fontWeight:500,border:`1px solid var(--green)`,borderRadius:'var(--radius-sm)',background:'var(--green-light)',color:'var(--green-dark)',whiteSpace:'nowrap'}}>
+                Usar →
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Summary tab */}
+      {tab==='summary' && (
+        <div style={{flex:1,overflowY:'auto',padding:16,background:'var(--bg)',display:'flex',flexDirection:'column',gap:10}}>
+          {[
+            {label:'Cliente',value:`${conv.contact.name}\n${conv.contact.phone}`},
+            {label:'Origem do contacto',value:conv.origem},
+            {label:'Agente responsável',value:agent?.name+' ('+(agent?.type==='ai'?'IA Clone':'Humano')+')'},
+            {label:'Estado',value:conv.status==='resolved'?'Resolvido':'Em aberto'},
+            {label:'Resumo do caso',value:caseSummary},
+          ].map((item,i)=>(
+            <div key={i} style={{background:'var(--surface)',border:`1px solid var(--border)`,borderRadius:'var(--radius)',padding:'10px 14px'}}>
+              <div style={{fontSize:10,fontWeight:600,color:'var(--text2)',marginBottom:5,textTransform:'uppercase',letterSpacing:'0.05em'}}>{item.label}</div>
+              <div style={{fontSize:13,color:'var(--text1)',lineHeight:1.5,whiteSpace:'pre-line'}}>{item.value}</div>
+            </div>
+          ))}
+          <div style={{background:'var(--surface)',border:`1px solid var(--border)`,borderRadius:'var(--radius)',padding:'10px 14px'}}>
+            <div style={{fontSize:10,fontWeight:600,color:'var(--text2)',marginBottom:5,textTransform:'uppercase',letterSpacing:'0.05em'}}>Histórico da conversa</div>
+            {conv.messages.map((m,i)=>(
+              <div key={i} style={{fontSize:11,color:m.dir==='out'?'var(--text2)':'var(--text1)',marginBottom:3}}>
+                <span style={{fontWeight:600}}>{m.dir==='out'?`${agent?.name} (${m.time})`:`${conv.contact.name} (${m.time})`}:</span> {m.text}
+              </div>
+            ))}
+          </div>
+          <div style={{display:'flex',gap:8}}>
+            <button onClick={sendClickUp} style={{flex:1,padding:'9px 0',fontSize:12,fontWeight:500,border:`1px solid ${conv.crmSent?'var(--border)':'var(--green)'}`,borderRadius:'var(--radius-sm)',background:conv.crmSent?'var(--bg)':'var(--green-light)',color:conv.crmSent?'var(--text2)':'var(--green-dark)'}}>
+              {conv.crmSent?'✓ No ClickUp':'Enviar para ClickUp → Leads'}
+            </button>
+            <button onClick={()=>setEmailModal(true)} style={{flex:1,padding:'9px 0',fontSize:12,fontWeight:500,border:`1px solid var(--blue)`,borderRadius:'var(--radius-sm)',background:'var(--blue-light)',color:'var(--blue)'}}>
+              Enviar resumo por Outlook
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Toast */}
+      {showToast && (
+        <div style={{position:'absolute',bottom:24,left:'50%',transform:'translateX(-50%)',background:'var(--text1)',color:'#fff',padding:'9px 18px',borderRadius:'var(--radius)',fontSize:12,fontWeight:500,whiteSpace:'nowrap',boxShadow:'var(--shadow-md)',zIndex:100}}>
+          {toastMsg}
+        </div>
+      )}
+
+      {/* Email modal */}
+      {emailModal && (
+        <div style={{position:'absolute',inset:0,background:'rgba(0,0,0,0.4)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:200}}>
+          <div style={{background:'var(--surface)',borderRadius:'var(--radius-lg)',padding:24,width:320,boxShadow:'var(--shadow-md)'}}>
+            <div style={{fontSize:15,fontWeight:600,marginBottom:4}}>Enviar por Outlook</div>
+            <div style={{fontSize:12,color:'var(--text2)',marginBottom:14}}>Resumo do atendimento de {conv.contact.name}</div>
+            <input value={emailTo} onChange={e=>setEmailTo(e.target.value)} placeholder="Email do destinatário..." style={{width:'100%',padding:'8px 12px',border:`1px solid var(--border)`,borderRadius:'var(--radius-sm)',fontSize:13,outline:'none',marginBottom:12}}/>
+            <div style={{display:'flex',gap:8}}>
+              <button onClick={()=>{setEmailModal(false);setEmailTo('');}} style={{flex:1,padding:'8px 0',fontSize:12,border:`1px solid var(--border)`,borderRadius:'var(--radius-sm)',background:'transparent',color:'var(--text2)'}}>Cancelar</button>
+              <button onClick={sendOutlook} style={{flex:1,padding:'8px 0',fontSize:12,fontWeight:500,border:'none',borderRadius:'var(--radius-sm)',background:'var(--blue)',color:'#fff'}}>Enviar</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── APP ROOT ──────────────────────────────────────────────────────────────────
+const var_surface = 'var(--surface)';
+
+function App() {
+  const [convs, setConvs] = useState(MOCK_CONVS);
+  const [activeId, setActiveId] = useState(MOCK_CONVS[0].id);
+  const [sideTab, setSideTab] = useState('chat');
+
+  const active = convs.find(c=>c.id===activeId);
+
+  const updateConv = useCallback((updated) => {
+    setConvs(cs=>cs.map(c=>c.id===updated.id?updated:c));
+  },[]);
+
+  const handleSelect = (id) => {
+    setActiveId(id);
+    setConvs(cs=>cs.map(c=>c.id===id?{...c,unread:0}:c));
+    setSideTab('chat');
+  };
+
+  return (
+    <div style={{display:'flex',height:'100vh',overflow:'hidden'}}>
+      <Sidebar convs={convs} active={activeId} onSelect={handleSelect} tab={sideTab} onTab={setSideTab} alerts={LEAD_ALERTS}/>
+      {active && <ChatArea conv={active} onUpdate={updateConv}/>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

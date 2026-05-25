@@ -1,0 +1,3208 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImoLawyers — Ficha de Cliente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Brand */
+    --brand-black: #0c0c0c;
+    --brand-bronze: #b8895a;
+    --brand-bronze-dark: #8b6740;
+    --brand-bronze-light: #e8d5bb;
+    --brand-bronze-soft: #f5ebe0;
+    --brand-bronze-glow: rgba(184,137,90,0.12);
+
+    /* Neutrals (warm) */
+    --white: #ffffff;
+    --cream: #fbfaf8;
+    --bg: #f7f5f1;
+    --bg-soft: #faf8f4;
+    --border: #e8e4dc;
+    --border-subtle: #efece5;
+    --muted: #78736c;
+    --muted-soft: #a8a39a;
+    --text: #1c1a17;
+    --heading: #0c0c0c;
+
+    /* Semantic */
+    --success: #2d6a4f;
+    --success-bg: #e0ebe4;
+    --warning: #b8895a;
+    --warning-bg: #f5ebe0;
+    --danger: #9a2a2a;
+    --danger-bg: #f0dada;
+    --info: #1e3a5f;
+    --info-bg: #dde4ee;
+    --purple: #5b3a7d;
+    --purple-bg: #e6dded;
+
+    /* Spacing */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-8: 48px;
+
+    --radius-sm: 4px;
+    --radius: 6px;
+    --radius-lg: 10px;
+    --radius-xl: 14px;
+
+    --shadow-sm: 0 1px 2px rgba(12,12,12,0.04);
+    --shadow: 0 1px 3px rgba(12,12,12,0.06), 0 1px 2px rgba(12,12,12,0.04);
+    --shadow-lg: 0 10px 30px rgba(12,12,12,0.08), 0 4px 8px rgba(12,12,12,0.04);
+    --shadow-card-hover: 0 4px 12px rgba(184,137,90,0.10), 0 2px 4px rgba(12,12,12,0.05);
+    --kanban-bg: #f1eee8;
+    --kanban-border: #e3dfd5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .mono { font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace; font-feature-settings: 'tnum'; letter-spacing: -0.02em; }
+
+  /* === LAYOUT === */
+  .app {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+  }
+
+  /* === SIDEBAR === */
+  .sidebar {
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand {
+    padding: 20px 20px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-logo {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .brand-text {
+    line-height: 1.1;
+  }
+
+  .brand-name {
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    color: var(--brand-black);
+  }
+
+  .brand-name .bronze { color: var(--brand-bronze); }
+
+  .brand-tagline {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--brand-bronze-dark);
+    margin-top: 2px;
+    font-weight: 500;
+  }
+
+  .nav {
+    padding: 12px 8px;
+    flex: 1;
+  }
+
+  .nav-section {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--muted-soft);
+    letter-spacing: 0.12em;
+    padding: 14px 12px 6px;
+    font-weight: 600;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    color: var(--text);
+    cursor: pointer;
+    margin-bottom: 1px;
+    font-size: 13px;
+    font-weight: 500;
+    user-select: none;
+    transition: all 0.15s ease;
+    position: relative;
+  }
+
+  .nav-item:hover { background: var(--cream); }
+
+  .nav-item.active {
+    background: var(--brand-bronze-soft);
+    color: var(--brand-bronze-dark);
+    font-weight: 600;
+  }
+
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 18px;
+    background: var(--brand-bronze);
+    border-radius: 0 2px 2px 0;
+  }
+
+  .nav-icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--brand-bronze-soft);
+    color: var(--brand-bronze-dark);
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .sidebar-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-soft);
+  }
+
+  .user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--brand-black);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .user-name { font-size: 13px; font-weight: 600; line-height: 1.2; }
+  .user-role { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  /* === MAIN === */
+  .main {
+    background: var(--bg);
+    overflow-x: hidden;
+  }
+
+  /* === TOOLBAR === */
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 32px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    height: 56px;
+  }
+
+  .toolbar-back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: var(--radius);
+    margin-left: -8px;
+  }
+  .toolbar-back:hover { background: var(--cream); color: var(--text); }
+
+  .toolbar-actions { display: flex; gap: var(--space-2); align-items: center; }
+
+  /* === FICHA HEADER === */
+  .ficha-header {
+    background: var(--white);
+    padding: var(--space-6) 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ficha-header-content {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    gap: var(--space-5);
+    align-items: start;
+    max-width: 1280px;
+  }
+
+  .avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--brand-black) 0%, #2a2a2a 100%);
+    color: var(--brand-bronze);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .avatar-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    display: block;
+  }
+
+  .avatar-initials {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar.has-photo .avatar-initials {
+    display: none;
+  }
+
+  .avatar-status {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--success);
+    border: 3px solid var(--white);
+    z-index: 2;
+  }
+
+  .avatar-edit {
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 12, 12, 0.55);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    font-family: inherit;
+  }
+
+  .avatar-edit svg { width: 16px; height: 16px; }
+
+  .avatar:hover .avatar-edit { opacity: 1; }
+
+  .avatar-source-badge {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    background: rgba(12, 12, 12, 0.75);
+    color: var(--brand-bronze);
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .nome-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-1);
+    flex-wrap: wrap;
+  }
+
+  .nome {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--heading);
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+  }
+
+  .pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .pill-success { background: var(--success-bg); color: var(--success); }
+  .pill-warning { background: var(--warning-bg); color: var(--brand-bronze-dark); }
+  .pill-danger { background: var(--danger-bg); color: var(--danger); }
+  .pill-info { background: var(--info-bg); color: var(--info); }
+  .pill-purple { background: var(--purple-bg); color: var(--purple); }
+  .pill-neutral { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+  .meta-row {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+
+  .meta-row strong { color: var(--text); font-weight: 600; }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px var(--space-6);
+    margin-top: var(--space-4);
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1.3;
+  }
+
+  .meta-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .meta-item strong { color: var(--heading); font-weight: 600; }
+
+  .actions-bar {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+    flex-wrap: wrap;
+  }
+
+  /* === BUTTONS === */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+    line-height: 1.4;
+  }
+
+  .btn:hover {
+    background: var(--cream);
+    border-color: var(--muted-soft);
+  }
+
+  .btn-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .btn-primary {
+    background: var(--brand-black);
+    color: var(--white);
+    border-color: var(--brand-black);
+  }
+  .btn-primary:hover {
+    background: #1a1a1a;
+    border-color: #1a1a1a;
+  }
+
+  .btn-bronze {
+    background: var(--brand-bronze);
+    color: var(--white);
+    border-color: var(--brand-bronze);
+  }
+  .btn-bronze:hover {
+    background: var(--brand-bronze-dark);
+    border-color: var(--brand-bronze-dark);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    padding: 5px 8px;
+  }
+  .btn-ghost:hover { background: var(--cream); }
+
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  /* === TABS === */
+  .tabs {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    gap: var(--space-1);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 14px 16px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    color: var(--brand-black);
+    border-bottom-color: var(--brand-bronze);
+    font-weight: 600;
+  }
+
+  .tab-badge {
+    background: var(--bg);
+    color: var(--muted);
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .tab.active .tab-badge {
+    background: var(--brand-bronze-soft);
+    color: var(--brand-bronze-dark);
+  }
+
+  .tab-lock {
+    width: 11px;
+    height: 11px;
+    color: var(--muted);
+  }
+
+  /* === TAB CONTENT === */
+  .tab-content {
+    padding: var(--space-5) 32px var(--space-8);
+    max-width: 1280px;
+    display: none;
+  }
+  .tab-content.active { display: block; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--space-4);
+  }
+
+  /* === CARDS === */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    margin-bottom: var(--space-4);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-bronze-accent {
+    border-left: 3px solid var(--brand-bronze);
+  }
+
+  .card-danger-accent {
+    border-left: 3px solid var(--danger);
+  }
+
+  .card-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: var(--space-3);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .card-title-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--brand-bronze);
+  }
+
+  .card-heading { font-size: 15px; font-weight: 600; color: var(--heading); margin-bottom: 4px; }
+
+  .ai-card {
+    background: linear-gradient(135deg, var(--cream) 0%, var(--brand-bronze-soft) 100%);
+    border: 1px solid var(--brand-bronze-light);
+  }
+
+  .ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--brand-black);
+    color: var(--brand-bronze);
+    padding: 3px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* === PROVISION BAR === */
+  .provision-row {
+    display: grid;
+    grid-template-columns: 160px 1fr 100px;
+    gap: var(--space-3);
+    align-items: center;
+    margin-bottom: var(--space-2);
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .bar {
+    height: 10px;
+    background: var(--bg);
+    border-radius: 5px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--brand-black);
+    border-radius: 5px;
+    transition: width 0.6s ease;
+  }
+  .bar-fill.bronze { background: var(--brand-bronze); }
+  .bar-fill.warning { background: linear-gradient(90deg, var(--brand-bronze) 0%, #d2a373 100%); }
+  .bar-fill.success { background: var(--success); }
+  .bar-fill.danger { background: var(--danger); }
+
+  .bar-value {
+    text-align: right;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--heading);
+  }
+
+  /* === JOURNEY STEPPER (skill: pipedrive-ui · jornada do cliente) === */
+  .journey-card {
+    background: linear-gradient(135deg, var(--white) 0%, var(--cream) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    margin-bottom: var(--space-4);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .journey-stepper {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    margin-top: var(--space-4);
+    padding: 8px 0;
+    overflow-x: auto;
+  }
+
+  .stepper-step {
+    flex: 1 1 0;
+    min-width: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    padding: 0 4px;
+  }
+
+  .stepper-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+    z-index: 0;
+  }
+
+  .stepper-step.done:not(:last-child)::after,
+  .stepper-step.current:not(:last-child)::after {
+    background: linear-gradient(90deg, var(--brand-bronze) 0%, var(--border) 100%);
+  }
+
+  .stepper-step.done + .done::before,
+  .stepper-step.done + .current::before {
+    /* override the previous step's after if needed */
+  }
+
+  .stepper-step.done:not(:last-child)::after {
+    background: var(--brand-bronze);
+  }
+
+  .stepper-icon {
+    position: relative;
+    z-index: 1;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--white);
+    border: 2px solid var(--border);
+    color: var(--muted-soft);
+    margin-bottom: 8px;
+    transition: all 0.2s ease;
+  }
+  .stepper-icon svg { width: 14px; height: 14px; }
+
+  .stepper-step.done .stepper-icon {
+    background: var(--brand-bronze);
+    border-color: var(--brand-bronze);
+    color: var(--white);
+  }
+
+  .stepper-step.current .stepper-icon {
+    background: var(--brand-black);
+    border-color: var(--brand-black);
+    color: var(--brand-bronze);
+    box-shadow: 0 0 0 4px var(--brand-bronze-glow);
+    animation: stepper-pulse 2s infinite;
+  }
+
+  @keyframes stepper-pulse {
+    0%, 100% { box-shadow: 0 0 0 4px var(--brand-bronze-glow); }
+    50% { box-shadow: 0 0 0 8px var(--brand-bronze-glow); }
+  }
+
+  .stepper-step.future .stepper-icon {
+    border-style: dashed;
+  }
+
+  .stepper-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--heading);
+    margin-bottom: 3px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .stepper-step.future .stepper-label { color: var(--muted-soft); }
+  .stepper-step.current .stepper-label { color: var(--brand-bronze-dark); }
+
+  .stepper-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .stepper-fact {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+    max-width: 130px;
+    line-height: 1.35;
+  }
+  .stepper-step.current .stepper-fact { color: var(--brand-bronze-dark); font-weight: 500; }
+
+  /* === KANBAN PIPELINE (skill: pipedrive-ui) === */
+  .pipeline-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    flex-wrap: wrap;
+  }
+
+  .view-switch {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2px;
+  }
+  .view-switch button {
+    background: transparent;
+    border: none;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 4px;
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .view-switch button.active {
+    background: var(--white);
+    color: var(--brand-black);
+    box-shadow: var(--shadow-sm);
+    font-weight: 600;
+  }
+
+  .kanban-board {
+    display: flex;
+    gap: var(--space-4);
+    overflow-x: auto;
+    padding-bottom: var(--space-4);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .kanban-board::-webkit-scrollbar { height: 8px; }
+  .kanban-board::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  .kanban-board::-webkit-scrollbar-track { background: transparent; }
+
+  .kanban-column {
+    flex: 0 0 290px;
+    background: var(--kanban-bg);
+    border: 1px solid var(--kanban-border);
+    border-radius: var(--radius-lg);
+    padding: 12px 12px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 240px;
+  }
+
+  .kanban-column.is-won {
+    background: linear-gradient(180deg, #e8f0e9 0%, var(--kanban-bg) 100%);
+    border-color: #d3e3d6;
+  }
+
+  .kanban-column-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 4px 6px;
+    border-bottom: 1px solid var(--kanban-border);
+    margin-bottom: 2px;
+  }
+
+  .kanban-column-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    color: var(--heading);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .kanban-column-title svg {
+    flex-shrink: 0;
+  }
+
+  .kanban-column-count {
+    background: var(--white);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.4;
+  }
+
+  .kanban-column.is-won .kanban-column-count {
+    background: var(--success-bg);
+    color: var(--success);
+    border-color: transparent;
+  }
+
+  .kanban-column-aggregates {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 4px 6px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: -0.01em;
+  }
+  .kanban-column-aggregates strong { color: var(--heading); font-weight: 600; }
+
+  /* Deal card (segue DealCard.tsx do skill) */
+  .deal-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--success);
+    border-radius: var(--radius);
+    padding: 9px 11px;
+    box-shadow: var(--shadow-sm);
+    cursor: grab;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .deal-card:hover {
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-2px);
+    border-color: var(--brand-bronze-light);
+  }
+  .deal-card:active { cursor: grabbing; transform: translateY(0); }
+
+  /* Urgency border-left (skill convention) */
+  .deal-card.urgency-fresh { border-left-color: var(--success); }
+  .deal-card.urgency-attention { border-left-color: var(--warning); }
+  .deal-card.urgency-stale { border-left-color: var(--danger); }
+  .deal-card.urgency-vip {
+    border-left-color: var(--brand-bronze);
+    background: linear-gradient(135deg, var(--white) 80%, var(--brand-bronze-soft) 100%);
+  }
+
+  .deal-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .deal-card-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--heading);
+    line-height: 1.3;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    letter-spacing: -0.01em;
+  }
+
+  .deal-card-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--brand-bronze-dark);
+    background: var(--brand-bronze-soft);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .deal-card-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--heading);
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+
+  .deal-card-meta {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+    margin-top: 2px;
+  }
+
+  .deal-card-bar {
+    height: 3px;
+    background: var(--bg);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .deal-card-bar-fill {
+    height: 100%;
+    background: var(--brand-bronze);
+    border-radius: 2px;
+  }
+  .deal-card-bar-fill.warning { background: var(--warning); }
+  .deal-card-bar-fill.danger { background: var(--danger); }
+  .deal-card-bar-fill.success { background: var(--success); }
+
+  .deal-card-bottom {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    margin-top: 1px;
+  }
+
+  .deal-card-owner-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    background: var(--brand-black);
+    color: var(--brand-bronze);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .deal-card-days {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: -0.02em;
+  }
+  .deal-card-days.attention { color: var(--warning); font-weight: 600; }
+  .deal-card-days.stale { color: var(--danger); font-weight: 700; }
+
+  .deal-card-activity {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    background: var(--bg-soft);
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 10px;
+    letter-spacing: 0.01em;
+  }
+  .deal-card-activity.overdue { background: var(--danger-bg); color: var(--danger); font-weight: 600; }
+  .deal-card-activity svg { width: 10px; height: 10px; }
+
+  /* Ghost card (empty stage) */
+  .deal-card-ghost {
+    border: 1.5px dashed var(--kanban-border);
+    border-radius: var(--radius);
+    padding: 20px 12px;
+    text-align: center;
+    color: var(--muted-soft);
+    font-size: 11px;
+    font-style: italic;
+    background: rgba(255,255,255,0.4);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 768px) {
+    .kanban-board { flex-direction: column; overflow-x: visible; }
+    .kanban-column { flex: 1 0 auto; }
+  }
+
+  /* === PROCESS CARD (vista lista — alternativa) === */
+  .process-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    margin-bottom: var(--space-3);
+    transition: all 0.15s ease;
+    box-shadow: var(--shadow-sm);
+  }
+  .process-card:hover {
+    border-color: var(--brand-bronze);
+    box-shadow: var(--shadow);
+  }
+
+  .process-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-2);
+    gap: var(--space-3);
+  }
+
+  .process-header-left {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .process-id {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--brand-bronze-dark);
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--brand-bronze-soft);
+    padding: 2px 7px;
+    border-radius: var(--radius-sm);
+    letter-spacing: -0.02em;
+  }
+
+  .process-title {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--heading);
+  }
+
+  .process-meta {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: var(--space-3);
+    font-weight: 500;
+  }
+
+  .process-meta strong { color: var(--text); font-weight: 600; }
+
+  .process-stats {
+    display: flex;
+    gap: var(--space-5);
+    font-size: 12px;
+    color: var(--text);
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-subtle);
+    flex-wrap: wrap;
+  }
+
+  .process-stat {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--muted);
+  }
+  .process-stat strong { color: var(--text); font-weight: 600; }
+  .process-stat-icon { width: 13px; height: 13px; color: var(--brand-bronze); }
+
+  /* === TIMELINE === */
+  .timeline-filters {
+    display: flex;
+    gap: 6px;
+    margin-bottom: var(--space-4);
+    flex-wrap: wrap;
+  }
+
+  .filter-chip {
+    padding: 6px 14px;
+    border-radius: 16px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text);
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .filter-chip:hover { background: var(--cream); }
+
+  .filter-chip.active {
+    background: var(--brand-black);
+    color: var(--white);
+    border-color: var(--brand-black);
+  }
+
+  .timeline-day-divider {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-weight: 600;
+    margin: var(--space-5) 0 var(--space-3);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 60px 32px 1fr;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .timeline-time {
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    padding-top: 6px;
+    text-align: right;
+  }
+
+  .timeline-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .timeline-icon svg { width: 14px; height: 14px; }
+
+  .timeline-icon.whatsapp { background: var(--success-bg); color: var(--success); }
+  .timeline-icon.email { background: var(--info-bg); color: var(--info); }
+  .timeline-icon.meeting { background: var(--purple-bg); color: var(--purple); }
+  .timeline-icon.phone { background: var(--warning-bg); color: var(--brand-bronze-dark); }
+
+  .timeline-content { font-size: 13px; }
+
+  .timeline-meta {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  .timeline-meta strong { color: var(--text); font-weight: 600; }
+
+  .timeline-text { color: var(--text); line-height: 1.55; }
+
+  .translation {
+    color: var(--muted);
+    font-style: italic;
+    font-size: 12px;
+    margin-top: 4px;
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--brand-bronze-light);
+  }
+
+  .ai-suggestion {
+    background: var(--brand-bronze-soft);
+    border: 1px solid var(--brand-bronze-light);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    color: var(--brand-bronze-dark);
+    margin: var(--space-2) 0;
+    line-height: 1.6;
+  }
+
+  /* === TABLE === */
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .table th {
+    text-align: left;
+    padding: 8px 12px;
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .table tr:hover td { background: var(--bg-soft); }
+  .table tr:last-child td { border-bottom: none; }
+
+  /* === MODAL === */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 12, 12, 0.4);
+    backdrop-filter: blur(4px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: var(--space-4);
+  }
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    max-width: 580px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: var(--space-6);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--heading);
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .modal-title-icon { width: 20px; height: 20px; color: var(--brand-bronze); }
+
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .modal-close:hover { background: var(--bg-soft); color: var(--text); }
+  .modal-close svg { width: 14px; height: 14px; }
+
+  .form-group { margin-bottom: var(--space-4); }
+  .form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: inherit;
+    background: var(--white);
+    color: var(--text);
+    transition: all 0.15s ease;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: var(--brand-bronze);
+    box-shadow: 0 0 0 3px var(--brand-bronze-glow);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+  }
+
+  .form-display {
+    padding: 9px 12px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .type-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .type-button {
+    padding: 12px 6px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 11px;
+    text-align: center;
+    transition: all 0.15s ease;
+    color: var(--text);
+    font-family: inherit;
+    font-weight: 500;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .type-button:hover { background: var(--cream); border-color: var(--muted-soft); }
+  .type-button.selected {
+    background: var(--brand-black);
+    border-color: var(--brand-black);
+    color: var(--brand-bronze);
+    font-weight: 600;
+  }
+  .type-button-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .checkbox-row input[type="checkbox"] {
+    accent-color: var(--brand-bronze);
+    width: 14px;
+    height: 14px;
+  }
+
+  .preview-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--border-subtle);
+    padding: var(--space-4);
+    border-radius: var(--radius);
+    margin: var(--space-3) 0;
+    font-size: 13px;
+  }
+
+  .preview-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+  }
+
+  .preview-row.total {
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--border);
+    font-weight: 700;
+    color: var(--heading);
+    font-size: 15px;
+  }
+
+  /* === COMMENT === */
+  .comment {
+    border-left: 3px solid var(--brand-bronze);
+    padding: 0 0 0 14px;
+    margin-bottom: var(--space-4);
+  }
+
+  .comment + .comment { margin-top: var(--space-4); }
+
+  .comment-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .comment-meta strong { color: var(--text); font-weight: 600; }
+
+  .comment-text { font-size: 14px; color: var(--text); line-height: 1.5; }
+
+  .mention { color: var(--brand-bronze-dark); font-weight: 600; }
+
+  /* === TASK LIST === */
+  .task-list { font-size: 13px; }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .task-item:last-child { border-bottom: none; }
+
+  .task-checkbox {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--muted-soft);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    background: var(--white);
+    cursor: pointer;
+  }
+
+  .task-checkbox.done {
+    background: var(--success);
+    border-color: var(--success);
+    color: var(--white);
+  }
+
+  .task-text { flex: 1; }
+  .task-text.done { color: var(--muted); text-decoration: line-through; }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 968px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .ficha-header-content { grid-template-columns: 1fr; }
+    .meta-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .tabs { padding: 0 16px; }
+    .tab-content { padding: var(--space-4) 16px var(--space-6); }
+    .ficha-header { padding: var(--space-4) 16px; }
+    .toolbar { padding: 12px 16px; }
+    .nome { font-size: 22px; }
+  }
+
+  /* === UTILITIES === */
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .row-tight { display: flex; align-items: center; gap: 4px; }
+  .between { justify-content: space-between; }
+  .gap-2 { gap: var(--space-2); }
+  .gap-3 { gap: var(--space-3); }
+  .mt-2 { margin-top: var(--space-2); }
+  .mt-3 { margin-top: var(--space-3); }
+  .mt-4 { margin-top: var(--space-4); }
+  .mb-2 { margin-bottom: var(--space-2); }
+  .mb-3 { margin-bottom: var(--space-3); }
+  .text-muted { color: var(--muted); }
+  .text-sm { font-size: 12px; }
+  .text-bronze { color: var(--brand-bronze-dark); }
+  .text-danger { color: var(--danger); }
+  .text-success { color: var(--success); }
+  .font-bold { font-weight: 700; }
+  .font-semibold { font-weight: 600; }
+  .text-right { text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- ═══════ INLINE SVG ICONS ═══════ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-handshake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-euro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.7 5.2-2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" x2="5" y1="12" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 7-8 13-8 13s-8-6-8-13a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2"/><path d="M15 12h2"/><path d="M7 16h10"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 17.93 8.8l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-trending-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ═══════════ SIDEBAR ═══════════ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bronze-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#8b6740"/>
+            <stop offset="60%" stop-color="#c8956d"/>
+            <stop offset="100%" stop-color="#b8895a"/>
+          </linearGradient>
+        </defs>
+        <path d="M 14 6 L 28 6 L 28 46 L 20 54 L 14 54 Z" fill="#0c0c0c"/>
+        <path d="M 28 6 L 32 6 L 32 46 L 50 46 L 50 54 L 28 54 Z" fill="url(#bronze-grad)"/>
+      </svg>
+      <div class="brand-text">
+        <div class="brand-name">IMO<span class="bronze">LAWYERS</span></div>
+        <div class="brand-tagline">Legal & Real Estate</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-section">Geral</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-home"/></svg> Início</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-inbox"/></svg> Inbox</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-tasks"/></svg> Minhas Tarefas <span class="nav-badge">8</span></div>
+
+      <div class="nav-section">Comercial</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-target"/></svg> Leads <span class="nav-badge">23</span></div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-file"/></svg> Propostas</div>
+      <div class="nav-item active"><svg class="nav-icon"><use href="#i-users"/></svg> Clientes</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-handshake"/></svg> Parcerias</div>
+
+      <div class="nav-section">Operação</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-scale"/></svg> Processos</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-clock"/></svg> Timesheet</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-message"/></svg> Atendimento</div>
+
+      <div class="nav-section">Financeiro</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-euro"/></svg> Faturação</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-chart"/></svg> Dashboard</div>
+
+      <div class="nav-section">Outros</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-calendar"/></svg> Agenda</div>
+      <div class="nav-item"><svg class="nav-icon"><use href="#i-settings"/></svg> Configuração</div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-avatar">MG</div>
+      <div>
+        <div class="user-name">Marlise Guerreiro</div>
+        <div class="user-role">Sócia · CEO</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══════════ MAIN ═══════════ -->
+  <main class="main">
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-back">
+        <svg width="14" height="14"><use href="#i-arrow-left"/></svg>
+        Voltar a Clientes
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn btn-sm">
+          <svg class="btn-icon"><use href="#i-folder"/></svg>
+          OneDrive
+          <svg class="btn-icon"><use href="#i-external"/></svg>
+        </button>
+        <button class="btn btn-sm">
+          <svg class="btn-icon"><use href="#i-bell"/></svg>
+        </button>
+        <button class="btn btn-sm">
+          <svg class="btn-icon"><use href="#i-settings"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Header da ficha -->
+    <div class="ficha-header">
+      <div class="ficha-header-content">
+        <div class="avatar has-photo" id="cliente-avatar">
+          <img class="avatar-photo" src="https://i.pravatar.cc/240?img=47" alt="Maria Ferreira"
+               onerror="this.parentElement.classList.remove('has-photo'); this.style.display='none';">
+          <span class="avatar-initials">MF</span>
+          <span class="avatar-source-badge">WhatsApp</span>
+          <span class="avatar-status" title="Online no WhatsApp"></span>
+          <button class="avatar-edit" type="button" title="Alterar fotografia">
+            <svg><use href="#i-camera"/></svg>
+          </button>
+        </div>
+        <div>
+          <div class="nome-row">
+            <span class="nome">Maria Ferreira</span>
+            <span class="pill pill-success"><span class="pill-dot"></span>Cliente Ativo</span>
+            <span class="pill pill-warning"><span class="pill-dot"></span>Quente</span>
+          </div>
+
+          <div class="meta-row">
+            Cliente <span class="mono">#167</span> · Pessoa singular · Responsável: <strong>Marlise Guerreiro</strong>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-item">
+              <svg class="meta-icon"><use href="#i-phone"/></svg>
+              <span><strong class="mono">+351 912 345 678</strong> <span class="text-muted text-sm">(WhatsApp)</span></span>
+            </div>
+            <div class="meta-item">
+              <svg class="meta-icon"><use href="#i-mail"/></svg>
+              <strong>m.ferreira@example.com</strong>
+            </div>
+            <div class="meta-item">
+              <svg class="meta-icon"><use href="#i-map-pin"/></svg>
+              Av. da Liberdade, 100, 1250-145 Lisboa · PT
+            </div>
+            <div class="meta-item">
+              <svg class="meta-icon"><use href="#i-id"/></svg>
+              NIF: <strong class="mono">123 456 789</strong>
+            </div>
+            <div class="meta-item">
+              <svg class="meta-icon"><use href="#i-calendar"/></svg>
+              Cliente desde <strong>2026-03-15</strong> <span class="text-muted text-sm">(47 dias)</span>
+            </div>
+            <div class="meta-item">
+              <svg class="meta-icon"><use href="#i-clock"/></svg>
+              Última interação: <strong>há 12min</strong>
+            </div>
+          </div>
+
+          <div class="actions-bar">
+            <button class="btn btn-primary">
+              <svg class="btn-icon"><use href="#i-message"/></svg>
+              WhatsApp
+            </button>
+            <button class="btn">
+              <svg class="btn-icon"><use href="#i-mail"/></svg>
+              Email
+            </button>
+            <button class="btn">
+              <svg class="btn-icon"><use href="#i-phone"/></svg>
+              Chamada
+            </button>
+            <button class="btn" onclick="openModal('modal-tempo')">
+              <svg class="btn-icon"><use href="#i-clock"/></svg>
+              Registar tempo
+            </button>
+            <button class="btn">
+              <svg class="btn-icon"><use href="#i-tasks"/></svg>
+              Tarefa
+            </button>
+            <button class="btn btn-bronze" onclick="openModal('modal-nh')">
+              <svg class="btn-icon"><use href="#i-file"/></svg>
+              Gerar Nota de Honorários
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('resumo')">Resumo</div>
+      <div class="tab" onclick="switchTab('processos')">Processos <span class="tab-badge">3</span></div>
+      <div class="tab" onclick="switchTab('pipeline')">Pipeline <span class="tab-badge">5</span></div>
+      <div class="tab" onclick="switchTab('comunicacoes')">Comunicações <span class="tab-badge">47</span></div>
+      <div class="tab" onclick="switchTab('financeiro')">Financeiro</div>
+      <div class="tab" onclick="switchTab('equipa')">
+        <svg class="tab-lock"><use href="#i-lock"/></svg>
+        Equipa
+      </div>
+    </div>
+
+    <!-- ════════════ TAB RESUMO ════════════ -->
+    <div id="tab-resumo" class="tab-content active">
+
+      <div class="grid-2">
+        <div>
+          <div class="card card-bronze-accent">
+            <div class="card-title">
+              <span><svg class="card-title-icon"><use href="#i-target"/></svg> Próximo passo</span>
+            </div>
+            <div class="card-heading">Reunião · 02-05-2026 às 15:00</div>
+            <div class="text-muted text-sm mb-3">Com Marlise Guerreiro · Microsoft Teams · 60 minutos</div>
+            <p class="text-sm mb-3">Preparar: estratégia do recurso <strong>#167-01</strong>, validar minuta CPCV <strong>#167-02</strong>.</p>
+            <div class="row gap-2">
+              <button class="btn btn-primary btn-sm">Abrir reunião</button>
+              <button class="btn btn-sm">Ver agenda do dia</button>
+            </div>
+          </div>
+
+          <div class="card card-danger-accent">
+            <div class="card-title">
+              <span><svg class="card-title-icon" style="color:var(--danger)"><use href="#i-warning"/></svg> Alertas ativos · 1</span>
+            </div>
+            <div class="row between">
+              <div>
+                <div class="row gap-2 mb-2">
+                  <span class="pill pill-danger"><span class="pill-dot"></span>T-3 dias</span>
+                  <span class="mono text-sm text-bronze">#167-01</span>
+                </div>
+                <div class="font-semibold">Prazo de Recurso · 08-05-2026</div>
+                <div class="text-muted text-sm mt-2">Responsável: Teresa Lança</div>
+              </div>
+              <button class="btn btn-sm">Abrir tarefa</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span><svg class="card-title-icon"><use href="#i-euro"/></svg> Provisão vs. Consumo</span>
+            </div>
+
+            <div class="provision-row">
+              <span class="text-sm">Provisão paga</span>
+              <div class="bar"><div class="bar-fill" style="width: 100%;"></div></div>
+              <span class="bar-value">€2.500</span>
+            </div>
+            <div class="provision-row">
+              <span class="text-sm">Horas trabalhadas</span>
+              <div class="bar"><div class="bar-fill bronze" style="width: 65%;"></div></div>
+              <span class="bar-value">€1.625</span>
+            </div>
+
+            <div class="row between mt-4 text-sm">
+              <span class="pill pill-success"><span class="pill-dot"></span>65% · saudável</span>
+              <span class="text-muted">Próximo alerta automático aos €2.000 (80%)</span>
+            </div>
+          </div>
+
+          <div class="card ai-card">
+            <div class="card-title">
+              <span class="ai-badge">Resumo IA</span>
+              <span class="text-sm text-muted">atualizado há 4min</span>
+            </div>
+            <p class="text-sm mb-3">Cliente desde Mar/2026, focada em direito imobiliário e sucessório. 3 processos em curso (recurso, CPCV finalizado, domiciliação). Cliente premium — acompanhamento direto da Marlise. Excelente NPS (9.1). Sem incidentes financeiros.</p>
+            <div class="row gap-2">
+              <button class="btn btn-sm">Regerar</button>
+              <button class="btn btn-sm">Editar</button>
+              <button class="btn btn-sm">Copiar</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span><svg class="card-title-icon"><use href="#i-zap"/></svg> Atividade recente</span>
+            </div>
+            <div class="text-sm" style="line-height: 1.8;">
+              <div><strong class="text-bronze">30/04</strong> · 4 mensagens WhatsApp</div>
+              <div><strong class="text-bronze">30/04</strong> · 2 emails recebidos com anexos</div>
+              <div><strong class="text-bronze">28/04</strong> · Reunião Teams 45min</div>
+              <div><strong class="text-bronze">25/04</strong> · 6h registadas (Teresa, Mónica)</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span><svg class="card-title-icon"><use href="#i-folder"/></svg> OneDrive</span>
+            </div>
+            <div class="mono text-sm text-muted mb-3" style="word-break: break-all;">/ImoLawyers Clientes/167 - Maria Ferreira/</div>
+            <div class="text-sm mb-3">
+              <strong>12</strong> documentos · <strong>4</strong> reuniões com áudio
+            </div>
+            <button class="btn btn-sm">
+              Abrir no OneDrive
+              <svg class="btn-icon"><use href="#i-external"/></svg>
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span><svg class="card-title-icon"><use href="#i-trending-up"/></svg> Saúde do cliente</span>
+            </div>
+            <div class="text-sm" style="line-height: 1.9;">
+              <div class="row between"><span class="text-muted">NPS médio</span><strong>9.1 / 10</strong></div>
+              <div class="row between"><span class="text-muted">Risco de churn</span><strong class="text-success">Baixo</strong></div>
+              <div class="row between"><span class="text-muted">Pagamentos atraso</span><strong>0</strong></div>
+              <div class="row between"><span class="text-muted">Tempo resposta</span><strong>3h12</strong></div>
+              <div class="row between"><span class="text-muted">Potencial upsell</span><strong class="text-bronze">Alto</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ TAB PROCESSOS (Pipedrive-style kanban) ════════════ -->
+    <div id="tab-processos" class="tab-content">
+
+      <!-- Toolbar com toggle de vista + ação -->
+      <div class="pipeline-toolbar">
+        <div>
+          <h3 style="font-size: 18px; font-weight: 700; color: var(--heading);">Processos do cliente</h3>
+          <div class="text-muted text-sm">3 processos · 1 em execução · 1 finalizado · 1 recorrente</div>
+        </div>
+        <div class="row gap-2">
+          <div class="view-switch">
+            <button class="active" onclick="switchProcessView('kanban', this)">Pipeline</button>
+            <button onclick="switchProcessView('lista', this)">Lista</button>
+          </div>
+          <button class="btn btn-primary">
+            <svg class="btn-icon"><use href="#i-plus"/></svg>
+            Novo processo
+          </button>
+        </div>
+      </div>
+
+      <!-- Vista Pipeline (kanban horizontal) -->
+      <div id="processos-kanban" class="kanban-board">
+
+        <!-- Coluna: Por Iniciar -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--info)"><use href="#i-info"/></svg>
+              Por Iniciar
+            </div>
+            <span class="kanban-column-count">0</span>
+          </div>
+          <div class="kanban-column-aggregates">— · 0 docs · —</div>
+          <div class="deal-card-ghost">Arrasta um processo para esta fase</div>
+        </div>
+
+        <!-- Coluna: Em Execução -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--warning)"><use href="#i-zap"/></svg>
+              Em Execução
+            </div>
+            <span class="kanban-column-count">1</span>
+          </div>
+          <div class="kanban-column-aggregates">€1.500 · 8 docs · 80% consumido</div>
+
+          <div class="deal-card urgency-stale" tabindex="0" role="button" aria-label="Recurso · Ação de Reivindicação · 80% provisão consumida · prazo em 8 dias">
+            <div class="deal-card-top">
+              <div>
+                <div class="deal-card-name">
+                  <span class="deal-card-id">#167-01</span>
+                </div>
+                <div class="deal-card-name" style="margin-top: 3px;">Recurso · Reivindicação</div>
+                <div class="deal-card-meta">Tribunal Lisboa · Juízo Cível 5</div>
+              </div>
+              <div class="deal-card-value">€1.500</div>
+            </div>
+
+            <!-- Provisão consumida -->
+            <div class="deal-card-bar">
+              <div class="deal-card-bar-fill warning" style="width: 80%;"></div>
+            </div>
+
+            <div class="deal-card-bottom">
+              <div class="deal-card-owner-avatar" title="Teresa Lança">TL</div>
+              <span class="deal-card-days stale">12d</span>
+              <div class="deal-card-activity overdue">
+                <svg><use href="#i-warning"/></svg>
+                Prazo T-8
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna: Em Revisão -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--purple)"><use href="#i-edit"/></svg>
+              Em Revisão
+            </div>
+            <span class="kanban-column-count">0</span>
+          </div>
+          <div class="kanban-column-aggregates">— · — · —</div>
+          <div class="deal-card-ghost">Vazio</div>
+        </div>
+
+        <!-- Coluna: Recorrentes -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--purple)"><use href="#i-clock"/></svg>
+              Recorrentes
+            </div>
+            <span class="kanban-column-count">1</span>
+          </div>
+          <div class="kanban-column-aggregates">€60/mês · estável</div>
+
+          <div class="deal-card urgency-fresh" tabindex="0" role="button" aria-label="Domiciliação Sede Social · €60 mensal">
+            <div class="deal-card-top">
+              <div>
+                <div class="deal-card-name">
+                  <span class="deal-card-id">#167-03</span>
+                </div>
+                <div class="deal-card-name" style="margin-top: 3px;">Domiciliação · Sede</div>
+                <div class="deal-card-meta">Mensal · próxima 01-05</div>
+              </div>
+              <div class="deal-card-value">€60/m</div>
+            </div>
+
+            <div class="deal-card-bottom">
+              <div class="deal-card-owner-avatar" title="Vânia Guerreiro">VG</div>
+              <span class="deal-card-days">3d</span>
+              <div class="deal-card-activity">
+                <svg><use href="#i-euro"/></svg>
+                Fatura 01-05
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna: Finalizados -->
+        <div class="kanban-column is-won">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--success)"><use href="#i-check-circle"/></svg>
+              Finalizado
+            </div>
+            <span class="kanban-column-count">1</span>
+          </div>
+          <div class="kanban-column-aggregates">€750 · 100% pago</div>
+
+          <div class="deal-card urgency-fresh" tabindex="0" role="button" aria-label="CPCV Imóvel Cascais · finalizado · €750 pago">
+            <div class="deal-card-top">
+              <div>
+                <div class="deal-card-name">
+                  <span class="deal-card-id">#167-02</span>
+                </div>
+                <div class="deal-card-name" style="margin-top: 3px;">CPCV · Cascais</div>
+                <div class="deal-card-meta">Concluído 10-04-2026</div>
+              </div>
+              <div class="deal-card-value">€750</div>
+            </div>
+
+            <div class="deal-card-bottom">
+              <div class="deal-card-owner-avatar" title="Mónica Piteira">MP</div>
+              <span class="deal-card-days">22d</span>
+              <div class="deal-card-activity" style="background: var(--success-bg); color: var(--success);">
+                <svg><use href="#i-check"/></svg>
+                Pago
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Vista Lista (alternativa, escondida por defeito) -->
+      <div id="processos-lista" style="display: none;">
+
+        <div class="process-card" style="border-left: 3px solid var(--brand-bronze);">
+          <div class="process-header">
+            <div class="process-header-left">
+              <span class="process-id">#167-01</span>
+              <span class="process-title">Recurso · Ação de Reivindicação</span>
+              <span class="pill pill-warning"><span class="pill-dot"></span>Em execução</span>
+            </div>
+            <button class="btn btn-sm">Abrir dossier</button>
+          </div>
+          <div class="process-meta">
+            Tribunal: <strong>Lisboa · Juízo Cível 5</strong> · Advogada: <strong>Teresa Lança</strong> (Apoio: Mónica)
+          </div>
+
+          <div class="provision-row" style="grid-template-columns: 130px 1fr 100px;">
+            <span class="text-sm text-muted">Consumo</span>
+            <div class="bar"><div class="bar-fill warning" style="width: 80%;"></div></div>
+            <span class="bar-value">80%</span>
+          </div>
+
+          <div class="process-stats">
+            <div class="process-stat"><svg class="process-stat-icon"><use href="#i-euro"/></svg> Provisão: <strong>€1.500</strong></div>
+            <div class="process-stat"><svg class="process-stat-icon"><use href="#i-calendar"/></svg> Próximo prazo: <strong class="text-danger">2026-05-08 (T-8)</strong></div>
+            <div class="process-stat"><svg class="process-stat-icon"><use href="#i-tasks"/></svg> 3 tarefas</div>
+            <div class="process-stat"><svg class="process-stat-icon"><use href="#i-file"/></svg> 8 docs</div>
+          </div>
+        </div>
+
+        <div class="process-card">
+          <div class="process-header">
+            <div class="process-header-left">
+              <span class="process-id">#167-02</span>
+              <span class="process-title">CPCV · Imóvel Cascais</span>
+              <span class="pill pill-success"><span class="pill-dot"></span>Finalizado</span>
+            </div>
+            <button class="btn btn-sm">Ver dossier</button>
+          </div>
+          <div class="process-meta">
+            Advogada: <strong>Mónica Piteira</strong> · Concluído em <strong>2026-04-10</strong> · Honorários: <strong>€750</strong> (pago)
+          </div>
+        </div>
+
+        <div class="process-card">
+          <div class="process-header">
+            <div class="process-header-left">
+              <span class="process-id">#167-03</span>
+              <span class="process-title">Domiciliação · Sede Social</span>
+              <span class="pill pill-purple"><span class="pill-dot"></span>Recorrente</span>
+            </div>
+            <button class="btn btn-sm">Ver dossier</button>
+          </div>
+          <div class="process-meta">
+            <strong>€60/mês</strong> · Próxima fatura: <strong>2026-05-01</strong>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════════════ TAB PIPELINE (skill: pipedrive-ui) ════════════ -->
+    <div id="tab-pipeline" class="tab-content">
+
+      <!-- ──── Bloco 1: Jornada do Cliente (stepper horizontal) ──── -->
+      <div class="journey-card">
+        <div class="row between">
+          <div>
+            <div class="card-title" style="margin-bottom: 4px;">
+              <span><svg class="card-title-icon"><use href="#i-trending-up"/></svg> Jornada do Cliente</span>
+            </div>
+            <div class="text-muted text-sm">Da primeira mensagem WhatsApp à mentoria · 47 dias na casa</div>
+          </div>
+          <div class="row gap-2">
+            <span class="pill pill-success"><span class="pill-dot"></span>Cliente Ativo</span>
+            <span class="pill pill-warning"><span class="pill-dot"></span>Premium</span>
+          </div>
+        </div>
+
+        <div class="journey-stepper">
+
+          <!-- Step 1: Origem -->
+          <div class="stepper-step done">
+            <div class="stepper-icon"><svg><use href="#i-message"/></svg></div>
+            <div class="stepper-label">Origem</div>
+            <div class="stepper-date">14-MAR-2026</div>
+            <div class="stepper-fact">Lead via WhatsApp · Google Ads</div>
+          </div>
+
+          <!-- Step 2: Qualificação -->
+          <div class="stepper-step done">
+            <div class="stepper-icon"><svg><use href="#i-check"/></svg></div>
+            <div class="stepper-label">Qualificada</div>
+            <div class="stepper-date">15-MAR-2026</div>
+            <div class="stepper-fact">Reunião 45min com Marlise</div>
+          </div>
+
+          <!-- Step 3: Proposta -->
+          <div class="stepper-step done">
+            <div class="stepper-icon"><svg><use href="#i-file"/></svg></div>
+            <div class="stepper-label">Proposta</div>
+            <div class="stepper-date">15-MAR-2026</div>
+            <div class="stepper-fact">€1.500 · Recurso</div>
+          </div>
+
+          <!-- Step 4: Onboarding -->
+          <div class="stepper-step done">
+            <div class="stepper-icon"><svg><use href="#i-folder"/></svg></div>
+            <div class="stepper-label">Onboarding</div>
+            <div class="stepper-date">16-MAR-2026</div>
+            <div class="stepper-fact">Provisão paga · Drive criada</div>
+          </div>
+
+          <!-- Step 5: Em execução (CURRENT) -->
+          <div class="stepper-step current">
+            <div class="stepper-icon"><svg><use href="#i-zap"/></svg></div>
+            <div class="stepper-label">Em Execução</div>
+            <div class="stepper-date">desde 16-MAR</div>
+            <div class="stepper-fact">3 processos ativos · NPS 9.1</div>
+          </div>
+
+          <!-- Step 6: Renovação/Upsell (FUTURE) -->
+          <div class="stepper-step future">
+            <div class="stepper-icon"><svg><use href="#i-trending-up"/></svg></div>
+            <div class="stepper-label">Upsell</div>
+            <div class="stepper-date">previsto JUL-2026</div>
+            <div class="stepper-fact">IA sugere: IML Prime Invest</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ──── Bloco 2: Pipeline Comercial (kanban Pipedrive-style) ──── -->
+      <div class="pipeline-toolbar">
+        <div>
+          <h3 style="font-size: 18px; font-weight: 700; color: var(--heading);">Pipeline comercial</h3>
+          <div class="text-muted text-sm">5 oportunidades · €4.310 ativos · €1.000 em proposta · 1 sugestão IA</div>
+        </div>
+        <div class="row gap-2">
+          <button class="btn btn-sm">
+            <svg class="btn-icon"><use href="#i-plus"/></svg>
+            Nova oportunidade
+          </button>
+        </div>
+      </div>
+
+      <div class="kanban-board">
+
+        <!-- Coluna: Oportunidade (sugestões IA) -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--brand-bronze)"><use href="#i-zap"/></svg>
+              Oportunidade
+            </div>
+            <span class="kanban-column-count">1</span>
+          </div>
+          <div class="kanban-column-aggregates">~€2.500 estimado · IA</div>
+
+          <div class="deal-card urgency-vip" tabindex="0" role="button" aria-label="Sugestão IA: Mentoria IML Portugal Prime Invest, valor estimado €2.500">
+            <div class="deal-card-top">
+              <div>
+                <div class="deal-card-name">
+                  <span class="deal-card-id">SUG</span>
+                </div>
+                <div class="deal-card-name" style="margin-top: 3px;">Mentoria · IML Prime</div>
+                <div class="deal-card-meta">Sugerido pela IA · 92% match</div>
+              </div>
+              <div class="deal-card-value">~€2.500</div>
+            </div>
+
+            <div class="deal-card-bottom">
+              <div class="deal-card-owner-avatar" title="Marlise Guerreiro">MG</div>
+              <span class="deal-card-days">novo</span>
+              <div class="deal-card-activity">
+                <svg><use href="#i-target"/></svg>
+                Abordar JUL
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna: Proposta Pendente -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--warning)"><use href="#i-file"/></svg>
+              Proposta
+            </div>
+            <span class="kanban-column-count">1</span>
+          </div>
+          <div class="kanban-column-aggregates">€1.000 · 8d aguarda</div>
+
+          <div class="deal-card urgency-attention" tabindex="0" role="button" aria-label="Reforço de provisão pendente, €1.000, há 8 dias sem resposta">
+            <div class="deal-card-top">
+              <div>
+                <div class="deal-card-name">
+                  <span class="deal-card-id">PR-026</span>
+                </div>
+                <div class="deal-card-name" style="margin-top: 3px;">Reforço de Provisão</div>
+                <div class="deal-card-meta">Enviada 22-04 · sem resposta</div>
+              </div>
+              <div class="deal-card-value">€1.000</div>
+            </div>
+
+            <div class="deal-card-bottom">
+              <div class="deal-card-owner-avatar" title="Teresa Lança">TL</div>
+              <span class="deal-card-days attention">8d</span>
+              <div class="deal-card-activity overdue">
+                <svg><use href="#i-mail"/></svg>
+                F-up D+7
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna: Adjudicada (a aguardar pagamento) -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--info)"><use href="#i-check"/></svg>
+              Adjudicada
+            </div>
+            <span class="kanban-column-count">0</span>
+          </div>
+          <div class="kanban-column-aggregates">— · —</div>
+          <div class="deal-card-ghost">Sem propostas adjudicadas pendentes de pagamento</div>
+        </div>
+
+        <!-- Coluna: Em Execução -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--warning)"><use href="#i-zap"/></svg>
+              Em Execução
+            </div>
+            <span class="kanban-column-count">1</span>
+          </div>
+          <div class="kanban-column-aggregates">€1.500 · 80% consumido</div>
+
+          <div class="deal-card urgency-stale" tabindex="0" role="button" aria-label="Recurso em execução, 80% provisão consumida">
+            <div class="deal-card-top">
+              <div>
+                <div class="deal-card-name">
+                  <span class="deal-card-id">#167-01</span>
+                </div>
+                <div class="deal-card-name" style="margin-top: 3px;">Recurso · Reivindicação</div>
+                <div class="deal-card-meta">Provisão a 80%</div>
+              </div>
+              <div class="deal-card-value">€1.500</div>
+            </div>
+
+            <div class="deal-card-bar">
+              <div class="deal-card-bar-fill warning" style="width: 80%;"></div>
+            </div>
+
+            <div class="deal-card-bottom">
+              <div class="deal-card-owner-avatar" title="Teresa Lança">TL</div>
+              <span class="deal-card-days stale">12d</span>
+              <div class="deal-card-activity overdue">
+                <svg><use href="#i-warning"/></svg>
+                Prazo T-8
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna: Pago / Concluído -->
+        <div class="kanban-column is-won">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--success)"><use href="#i-check-circle"/></svg>
+              Pago
+            </div>
+            <span class="kanban-column-count">1</span>
+          </div>
+          <div class="kanban-column-aggregates">€750 · 100% recebido</div>
+
+          <div class="deal-card urgency-fresh" tabindex="0" role="button" aria-label="CPCV Cascais concluído e pago, €750">
+            <div class="deal-card-top">
+              <div>
+                <div class="deal-card-name">
+                  <span class="deal-card-id">#167-02</span>
+                </div>
+                <div class="deal-card-name" style="margin-top: 3px;">CPCV · Cascais</div>
+                <div class="deal-card-meta">Concluído 10-04</div>
+              </div>
+              <div class="deal-card-value">€750</div>
+            </div>
+
+            <div class="deal-card-bottom">
+              <div class="deal-card-owner-avatar" title="Mónica Piteira">MP</div>
+              <span class="deal-card-days">22d</span>
+              <div class="deal-card-activity" style="background: var(--success-bg); color: var(--success);">
+                <svg><use href="#i-check"/></svg>
+                Pago
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna: Recorrente -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--purple)"><use href="#i-clock"/></svg>
+              Recorrente
+            </div>
+            <span class="kanban-column-count">1</span>
+          </div>
+          <div class="kanban-column-aggregates">€60/mês · MRR €60</div>
+
+          <div class="deal-card urgency-fresh" tabindex="0" role="button" aria-label="Domiciliação recorrente, €60 mensal">
+            <div class="deal-card-top">
+              <div>
+                <div class="deal-card-name">
+                  <span class="deal-card-id">#167-03</span>
+                </div>
+                <div class="deal-card-name" style="margin-top: 3px;">Domiciliação Sede</div>
+                <div class="deal-card-meta">Mensal · próx. 01-05</div>
+              </div>
+              <div class="deal-card-value">€60/m</div>
+            </div>
+
+            <div class="deal-card-bottom">
+              <div class="deal-card-owner-avatar" title="Vânia Guerreiro">VG</div>
+              <span class="deal-card-days">3d</span>
+              <div class="deal-card-activity">
+                <svg><use href="#i-euro"/></svg>
+                Fatura 01-05
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ──── Bloco 3: Insights IA ──── -->
+      <div class="card ai-card" style="margin-top: var(--space-4);">
+        <div class="card-title">
+          <span class="ai-badge">IA · Sugestões</span>
+        </div>
+        <div class="text-sm" style="line-height: 1.6;">
+          <div style="margin-bottom: 8px;">
+            🎯 <strong>Próxima ação prioritária:</strong> follow-up à proposta de Reforço de Provisão (€1.000) — enviada há 8 dias sem resposta. Sugestão de mensagem template "Reforço · Lembrete D+7" disponível.
+          </div>
+          <div style="margin-bottom: 8px;">
+            💡 <strong>Oportunidade de upsell:</strong> a cliente tem perfil para o programa <strong>IML Portugal Prime Invest</strong>. Recomendamos abordagem após conclusão do recurso atual (~julho 2026).
+          </div>
+          <div>
+            ⚠️ <strong>Risco:</strong> processo #167-01 a 80% da provisão e prazo T-8. Sem reforço aprovado, vai entrar em "a descoberto" durante o recurso.
+          </div>
+        </div>
+        <div class="row gap-2 mt-3">
+          <button class="btn btn-bronze btn-sm">Enviar follow-up</button>
+          <button class="btn btn-sm">Ver template Mentoria</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ TAB COMUNICAÇÕES ════════════ -->
+    <div id="tab-comunicacoes" class="tab-content">
+      <div class="timeline-filters">
+        <span class="filter-chip active">Todos · 47</span>
+        <span class="filter-chip">
+          <svg width="12" height="12"><use href="#i-message"/></svg>
+          WhatsApp
+        </span>
+        <span class="filter-chip">
+          <svg width="12" height="12"><use href="#i-mail"/></svg>
+          Email
+        </span>
+        <span class="filter-chip">
+          <svg width="12" height="12"><use href="#i-phone"/></svg>
+          Telefone
+        </span>
+        <span class="filter-chip">
+          <svg width="12" height="12"><use href="#i-mic"/></svg>
+          Reunião
+        </span>
+      </div>
+
+      <div class="timeline-day-divider">Hoje · Quinta, 30 Abril 2026</div>
+
+      <div class="timeline-item">
+        <div class="timeline-time">14:32</div>
+        <div class="timeline-icon whatsapp"><svg><use href="#i-message"/></svg></div>
+        <div class="timeline-content">
+          <div class="timeline-meta"><strong>WhatsApp</strong> · Beatriz IA → Cliente</div>
+          <div class="timeline-text">"Perfeito! Qualquer dúvida estou aqui."</div>
+          <div class="translation">EN — "Perfect! Any question, I am here."</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-time">14:31</div>
+        <div class="timeline-icon whatsapp"><svg><use href="#i-message"/></svg></div>
+        <div class="timeline-content">
+          <div class="timeline-meta"><strong>WhatsApp</strong> · Cliente → Beatriz IA</div>
+          <div class="timeline-text">"A encomenda foi enviada ontem, rastreio PT123456789."</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-time">09:15</div>
+        <div class="timeline-icon email"><svg><use href="#i-mail"/></svg></div>
+        <div class="timeline-content">
+          <div class="timeline-meta"><strong>Email Outlook</strong> · Cliente → Marlise</div>
+          <div class="timeline-text font-semibold">"Documentação solicitada para o recurso"</div>
+          <div class="row gap-2 mt-2 text-sm text-muted">
+            <svg width="13" height="13"><use href="#i-paperclip"/></svg>
+            procuração_assinada.pdf · 5.2 MB
+          </div>
+          <div class="ai-suggestion">
+            <strong>IA:</strong> Classificado como Documento Cliente · Processo #167-01.
+            Anexo guardado em <span class="mono">/02 - Processos/#167-01/Documentos/</span>.
+            Tarefa criada: <strong>"Validar procuração assinada"</strong> → Teresa (T+1d).
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-day-divider">Ontem · Quarta, 29 Abril 2026</div>
+
+      <div class="timeline-item">
+        <div class="timeline-time">16:00</div>
+        <div class="timeline-icon meeting"><svg><use href="#i-mic"/></svg></div>
+        <div class="timeline-content">
+          <div class="timeline-meta"><strong>Reunião Teams</strong> · 45 min · Marlise + Cliente</div>
+          <div class="row gap-2 mt-2 mb-2">
+            <button class="btn btn-sm">
+              <svg class="btn-icon"><use href="#i-play"/></svg>
+              Áudio
+            </button>
+            <button class="btn btn-sm">
+              <svg class="btn-icon"><use href="#i-file"/></svg>
+              Transcrição
+            </button>
+            <button class="btn btn-sm">Meeting Report</button>
+          </div>
+          <div class="ai-suggestion">
+            <strong>Resumo IA:</strong> Cliente confirma estratégia do recurso. Pediu follow-up sobre custas processuais.
+            Próximos passos: enviar minuta D+3, agendar nova reunião pós-contestação.
+          </div>
+          <div class="text-muted text-sm">⏱ Tempo registado · 45min · Marlise · cobrável</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-time">25/04 11:20</div>
+        <div class="timeline-icon phone"><svg><use href="#i-phone"/></svg></div>
+        <div class="timeline-content">
+          <div class="timeline-meta"><strong>Telefone</strong> · Marlise → Cliente · 12 min</div>
+          <div class="timeline-text">Notas: Esclarecimento sobre prazo de recurso. Cliente tranquila.</div>
+          <div class="text-muted text-sm mt-2">⏱ Registado no timesheet · 12min · cobrável</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ TAB FINANCEIRO ════════════ -->
+    <div id="tab-financeiro" class="tab-content">
+
+      <!-- ──── Pipeline de Faturação (kanban Pipedrive-style — skill: pipedrive-ui) ──── -->
+      <div class="pipeline-toolbar">
+        <div>
+          <h3 style="font-size: 18px; font-weight: 700; color: var(--heading);">Pipeline de Faturação</h3>
+          <div class="text-muted text-sm">3 NHs · €814 a receber · €2.768 já pagos · DSO 18d</div>
+        </div>
+        <div class="row gap-2">
+          <div class="view-switch">
+            <button class="active" onclick="switchFinanceView('kanban', this)">Pipeline</button>
+            <button onclick="switchFinanceView('tabela', this)">Tabela</button>
+          </div>
+          <button class="btn btn-bronze btn-sm" onclick="openModal('modal-nh')">
+            <svg class="btn-icon"><use href="#i-plus"/></svg>
+            Gerar NH
+          </button>
+        </div>
+      </div>
+
+      <div id="financeiro-kanban" class="kanban-board" style="margin-bottom: var(--space-5);">
+
+        <!-- Coluna: Rascunho -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--muted)"><use href="#i-edit"/></svg>
+              Rascunho
+            </div>
+            <span class="kanban-column-count">0</span>
+          </div>
+          <div class="kanban-column-aggregates">— · —</div>
+          <div class="deal-card-ghost">Sem rascunhos</div>
+        </div>
+
+        <!-- Coluna: Emitida (a pagamento) -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--warning)"><use href="#i-mail"/></svg>
+              Emitida
+            </div>
+            <span class="kanban-column-count">1</span>
+          </div>
+          <div class="kanban-column-aggregates">€814,88 · 8d aguarda</div>
+
+          <div class="deal-card urgency-attention" tabindex="0" role="button" aria-label="NH-26-087 emitida há 8 dias, €814,88 a pagamento">
+            <div class="deal-card-top">
+              <div>
+                <div class="deal-card-name">
+                  <span class="deal-card-id">NH-26-087</span>
+                </div>
+                <div class="deal-card-name" style="margin-top: 3px;">Mar–Abr 2026</div>
+                <div class="deal-card-meta">Recurso · 12h45 horas</div>
+              </div>
+              <div class="deal-card-value">€814,88</div>
+            </div>
+
+            <div class="deal-card-bottom">
+              <div class="deal-card-owner-avatar" title="Vânia Guerreiro">VG</div>
+              <span class="deal-card-days attention">8d</span>
+              <div class="deal-card-activity overdue">
+                <svg><use href="#i-bell"/></svg>
+                Lembrete D+7
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna: Paga -->
+        <div class="kanban-column is-won">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--success)"><use href="#i-check-circle"/></svg>
+              Paga
+            </div>
+            <span class="kanban-column-count">2</span>
+          </div>
+          <div class="kanban-column-aggregates">€2.767,50 · DSO 18d</div>
+
+          <div class="deal-card urgency-fresh" tabindex="0" role="button" aria-label="NH-26-052 paga, €1.845">
+            <div class="deal-card-top">
+              <div>
+                <div class="deal-card-name">
+                  <span class="deal-card-id">NH-26-052</span>
+                </div>
+                <div class="deal-card-name" style="margin-top: 3px;">Provisão inicial</div>
+                <div class="deal-card-meta">Pago 18-03 · 4d DSO</div>
+              </div>
+              <div class="deal-card-value">€1.845</div>
+            </div>
+
+            <div class="deal-card-bottom">
+              <div class="deal-card-owner-avatar" title="Vânia Guerreiro">VG</div>
+              <span class="deal-card-days">45d</span>
+              <div class="deal-card-activity" style="background: var(--success-bg); color: var(--success);">
+                <svg><use href="#i-check"/></svg>
+                Pago
+              </div>
+            </div>
+          </div>
+
+          <div class="deal-card urgency-fresh" tabindex="0" role="button" aria-label="NH-26-024 paga, €922,50">
+            <div class="deal-card-top">
+              <div>
+                <div class="deal-card-name">
+                  <span class="deal-card-id">NH-26-024</span>
+                </div>
+                <div class="deal-card-name" style="margin-top: 3px;">CPCV Cascais</div>
+                <div class="deal-card-meta">Pago 14-04 · 4d DSO</div>
+              </div>
+              <div class="deal-card-value">€922,50</div>
+            </div>
+
+            <div class="deal-card-bottom">
+              <div class="deal-card-owner-avatar" title="Vânia Guerreiro">VG</div>
+              <span class="deal-card-days">30d</span>
+              <div class="deal-card-activity" style="background: var(--success-bg); color: var(--success);">
+                <svg><use href="#i-check"/></svg>
+                Pago
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna: Vencida -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--danger)"><use href="#i-warning"/></svg>
+              Vencida
+            </div>
+            <span class="kanban-column-count">0</span>
+          </div>
+          <div class="kanban-column-aggregates">€0 · saúde 100%</div>
+          <div class="deal-card-ghost">Nenhuma fatura vencida</div>
+        </div>
+
+        <!-- Coluna: Recorrentes (mensais) -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--purple)"><use href="#i-clock"/></svg>
+              Mensais
+            </div>
+            <span class="kanban-column-count">1</span>
+          </div>
+          <div class="kanban-column-aggregates">€60/mês · MRR €60</div>
+
+          <div class="deal-card urgency-fresh" tabindex="0" role="button" aria-label="Domiciliação mensal recorrente €60">
+            <div class="deal-card-top">
+              <div>
+                <div class="deal-card-name">
+                  <span class="deal-card-id">DOM-167</span>
+                </div>
+                <div class="deal-card-name" style="margin-top: 3px;">Domiciliação</div>
+                <div class="deal-card-meta">Próx. fatura 01-05</div>
+              </div>
+              <div class="deal-card-value">€60/m</div>
+            </div>
+
+            <div class="deal-card-bottom">
+              <div class="deal-card-owner-avatar" title="Vânia Guerreiro">VG</div>
+              <span class="deal-card-days">3d</span>
+              <div class="deal-card-activity">
+                <svg><use href="#i-calendar"/></svg>
+                Auto 01-05
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ──── Vista Tabela (alternativa) ──── -->
+      <div id="financeiro-tabela" style="display: none;">
+        <div class="card">
+          <div class="card-title">
+            <span><svg class="card-title-icon"><use href="#i-file"/></svg> Notas de Honorários</span>
+          </div>
+          <table class="table">
+            <thead>
+              <tr><th>Nº</th><th>Período</th><th class="text-right">Total</th><th>Estado</th><th>Ação</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">NH-26-087</td>
+                <td>Mar–Abr 2026</td>
+                <td class="mono text-right">€814,88</td>
+                <td><span class="pill pill-warning"><span class="pill-dot"></span>Pendente</span></td>
+                <td><button class="btn btn-sm">Ver PDF</button></td>
+              </tr>
+              <tr>
+                <td class="mono">NH-26-052</td>
+                <td>Provisão inicial</td>
+                <td class="mono text-right">€1.845,00</td>
+                <td><span class="pill pill-success"><span class="pill-dot"></span>Paga</span></td>
+                <td><button class="btn btn-sm">Ver PDF</button></td>
+              </tr>
+              <tr>
+                <td class="mono">NH-26-024</td>
+                <td>CPCV Cascais</td>
+                <td class="mono text-right">€922,50</td>
+                <td><span class="pill pill-success"><span class="pill-dot"></span>Paga</span></td>
+                <td><button class="btn btn-sm">Ver PDF</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ──── Provisão vs. Consumo ──── -->
+      <div class="card">
+        <div class="card-title">
+          <span><svg class="card-title-icon"><use href="#i-euro"/></svg> Provisão vs. Consumo</span>
+        </div>
+
+        <div class="provision-row">
+          <span class="text-sm">Provisão paga</span>
+          <div class="bar"><div class="bar-fill" style="width: 100%;"></div></div>
+          <span class="bar-value">€2.500</span>
+        </div>
+        <div class="provision-row">
+          <span class="text-sm">Horas trabalhadas</span>
+          <div class="bar"><div class="bar-fill bronze" style="width: 65%;"></div></div>
+          <span class="bar-value">€1.625 (65%)</span>
+        </div>
+
+        <div class="text-sm mt-4" style="line-height: 1.9;">
+          <div class="row between"><span class="text-muted">Em crédito (a favor do cliente)</span><strong class="mono">€875,00</strong></div>
+          <div class="row between"><span class="text-muted">Custo/hora aplicado</span><strong class="mono">€150,00</strong></div>
+        </div>
+        <div class="row gap-2 mt-3">
+          <button class="btn btn-sm">Detalhe por advogada</button>
+          <button class="btn btn-sm">Exportar mapa</button>
+        </div>
+      </div>
+
+      <!-- ──── KPIs Faturação (column-aggregate style — skill convention) ──── -->
+      <div class="card">
+        <div class="card-title">
+          <span><svg class="card-title-icon"><use href="#i-chart"/></svg> Saúde Financeira</span>
+        </div>
+        <div class="meta-grid" style="font-size: 13px;">
+          <div class="meta-item">Total faturado YTD: <strong class="mono">€3.582,38</strong></div>
+          <div class="meta-item">Total recebido YTD: <strong class="mono">€2.767,50</strong></div>
+          <div class="meta-item">Em aberto: <strong class="mono text-bronze">€814,88</strong></div>
+          <div class="meta-item">Próxima fatura: <strong>01-05 (Domic. €60)</strong></div>
+          <div class="meta-item">DSO médio: <strong>18 dias</strong> ✅</div>
+          <div class="meta-item">Atrasos YTD: <strong>0</strong></div>
+        </div>
+      </div>
+
+      <!-- ──── Ações rápidas ──── -->
+      <div class="card">
+        <div class="card-title">
+          <span>Ações rápidas</span>
+        </div>
+        <div class="row gap-2">
+          <button class="btn">Reforçar provisão</button>
+          <button class="btn">Emitir fatura intercalar</button>
+          <button class="btn">Enviar lembrete pagamento</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ TAB EQUIPA ════════════ -->
+    <div id="tab-equipa" class="tab-content">
+      <div class="card" style="background: var(--warning-bg); border-color: var(--brand-bronze-light);">
+        <div class="row gap-2">
+          <svg width="16" height="16" style="color: var(--brand-bronze-dark)"><use href="#i-lock"/></svg>
+          <strong style="color: var(--brand-bronze-dark)">Gestão Interna</strong>
+          <span class="text-muted text-sm">— não visível ao cliente · acesso restrito a sócios e responsáveis</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Comentários da equipa</span>
+          <button class="btn btn-sm">
+            <svg class="btn-icon"><use href="#i-plus"/></svg>
+            Comentar
+          </button>
+        </div>
+
+        <div class="comment">
+          <div class="comment-meta"><strong>Marlise Guerreiro</strong> · 28/04 às 17:30</div>
+          <p class="comment-text">"Cliente preferencial — investidora estrangeira com potencial alto. Acompanhamento direto. <span class="mention">@Teresa</span> preparar estratégia conservadora."</p>
+        </div>
+
+        <div class="comment" style="border-left-color: var(--info)">
+          <div class="comment-meta"><strong>Teresa Lança</strong> · 25/04 às 14:00</div>
+          <p class="comment-text">"Estratégia do recurso definida em reunião. <span class="mention">@Mónica</span> dá apoio com docs."</p>
+        </div>
+      </div>
+
+      <!-- ──── Pipeline de Tarefas Internas (kanban — skill: pipedrive-ui) ──── -->
+      <div class="pipeline-toolbar">
+        <div>
+          <h3 style="font-size: 16px; font-weight: 700; color: var(--heading);">Tarefas internas</h3>
+          <div class="text-muted text-sm">3 tarefas · 1 urgente · 1 média · 1 concluída</div>
+        </div>
+        <button class="btn btn-sm">
+          <svg class="btn-icon"><use href="#i-plus"/></svg>
+          Nova tarefa
+        </button>
+      </div>
+
+      <div class="kanban-board" style="margin-bottom: var(--space-4);">
+
+        <!-- Coluna: A Fazer -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--info)"><use href="#i-tasks"/></svg>
+              A Fazer
+            </div>
+            <span class="kanban-column-count">2</span>
+          </div>
+          <div class="kanban-column-aggregates">1 urgente · 1 média</div>
+
+          <div class="deal-card urgency-stale" tabindex="0" role="button" aria-label="Verificar isenção IMT, urgente, vence em 2 dias">
+            <div class="deal-card-top">
+              <div>
+                <span class="pill pill-danger" style="font-size: 9px; padding: 1px 5px;"><span class="pill-dot"></span>Urgente</span>
+                <div class="deal-card-name" style="margin-top: 5px;">Verificar isenção IMT</div>
+                <div class="deal-card-meta">Análise prévia ao recurso</div>
+              </div>
+            </div>
+
+            <div class="deal-card-bottom">
+              <div class="deal-card-owner-avatar" title="Mónica Piteira">MP</div>
+              <span class="deal-card-days stale">vence 2d</span>
+              <div class="deal-card-activity overdue">
+                <svg><use href="#i-warning"/></svg>
+                T-2
+              </div>
+            </div>
+          </div>
+
+          <div class="deal-card urgency-attention" tabindex="0" role="button" aria-label="Confirmar IBAN para reembolso, prioridade média">
+            <div class="deal-card-top">
+              <div>
+                <span class="pill pill-warning" style="font-size: 9px; padding: 1px 5px;"><span class="pill-dot"></span>Média</span>
+                <div class="deal-card-name" style="margin-top: 5px;">Confirmar IBAN reembolso</div>
+                <div class="deal-card-meta">Após adjudicação do recurso</div>
+              </div>
+            </div>
+
+            <div class="deal-card-bottom">
+              <div class="deal-card-owner-avatar" title="Vânia Guerreiro">VG</div>
+              <span class="deal-card-days">5d</span>
+              <div class="deal-card-activity">
+                <svg><use href="#i-mail"/></svg>
+                Pedir cliente
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna: Em Curso -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--warning)"><use href="#i-zap"/></svg>
+              Em Curso
+            </div>
+            <span class="kanban-column-count">0</span>
+          </div>
+          <div class="kanban-column-aggregates">— · —</div>
+          <div class="deal-card-ghost">Sem tarefas em curso</div>
+        </div>
+
+        <!-- Coluna: Em Revisão -->
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--purple)"><use href="#i-edit"/></svg>
+              Em Revisão
+            </div>
+            <span class="kanban-column-count">0</span>
+          </div>
+          <div class="kanban-column-aggregates">— · —</div>
+          <div class="deal-card-ghost">Sem tarefas em revisão</div>
+        </div>
+
+        <!-- Coluna: Concluído -->
+        <div class="kanban-column is-won">
+          <div class="kanban-column-header">
+            <div class="kanban-column-title">
+              <svg width="12" height="12" style="color:var(--success)"><use href="#i-check-circle"/></svg>
+              Concluído
+            </div>
+            <span class="kanban-column-count">1</span>
+          </div>
+          <div class="kanban-column-aggregates">1 esta semana</div>
+
+          <div class="deal-card urgency-fresh" tabindex="0" role="button" aria-label="Preparar minuta CPCV concluída por Mónica em 10 de Abril">
+            <div class="deal-card-top">
+              <div>
+                <div class="deal-card-name" style="text-decoration: line-through; color: var(--muted);">
+                  Preparar minuta CPCV
+                </div>
+                <div class="deal-card-meta">Concluída 10-04-2026</div>
+              </div>
+            </div>
+
+            <div class="deal-card-bottom">
+              <div class="deal-card-owner-avatar" title="Mónica Piteira">MP</div>
+              <span class="deal-card-days">22d</span>
+              <div class="deal-card-activity" style="background: var(--success-bg); color: var(--success);">
+                <svg><use href="#i-check"/></svg>
+                Feito
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span><svg class="card-title-icon"><use href="#i-clock"/></svg> Horas registadas · últimos 30 dias</span>
+        </div>
+        <table class="table">
+          <thead>
+            <tr><th>Advogada</th><th class="text-right">Total</th><th class="text-right">Cobráveis</th><th class="text-right">Custo/h</th><th class="text-right">Receita</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Marlise</strong></td><td class="mono text-right">4h30</td><td class="mono text-right">3h00</td><td class="mono text-right">€150</td><td class="mono text-right"><strong>€450</strong></td></tr>
+            <tr><td><strong>Teresa</strong></td><td class="mono text-right">6h15</td><td class="mono text-right">5h00</td><td class="mono text-right">€150</td><td class="mono text-right"><strong>€750</strong></td></tr>
+            <tr><td><strong>Mónica</strong></td><td class="mono text-right">2h00</td><td class="mono text-right">2h00</td><td class="mono text-right">€150</td><td class="mono text-right"><strong>€300</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card ai-card">
+        <div class="card-title">
+          <span class="ai-badge">IA · Insights</span>
+        </div>
+        <div class="meta-grid mb-3" style="font-size: 13px;">
+          <div class="meta-item">NPS: <strong>9.1 / 10</strong></div>
+          <div class="meta-item">Pagamentos atraso: <strong>0</strong></div>
+          <div class="meta-item">Tempo resposta médio: <strong>3h12</strong></div>
+          <div class="meta-item">Risco churn: <strong class="text-success">Baixo</strong></div>
+        </div>
+        <p class="text-sm" style="line-height: 1.6;"><strong>Potencial de upsell ALTO:</strong> cliente tem perfil para programa <strong>IML Portugal Prime Invest</strong>. Recomendamos abordagem após conclusão do recurso atual.</p>
+        <button class="btn btn-bronze btn-sm mt-3">Ver sugestão de upsell</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══════════ MODAL: REGISTAR TEMPO ═══════════ -->
+<div id="modal-tempo" class="modal-overlay" onclick="closeModalIfBackdrop(event, 'modal-tempo')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">
+        <svg class="modal-title-icon"><use href="#i-clock"/></svg>
+        Registar Tempo
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-tempo')">
+        <svg><use href="#i-x"/></svg>
+      </button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Cliente</label>
+      <div class="form-display">Maria Ferreira <span class="text-muted mono">#167</span></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Processo</label>
+      <select class="form-select">
+        <option>#167-01 · Recurso Ação Reivindicação</option>
+        <option>#167-02 · CPCV Cascais</option>
+        <option>#167-03 · Domiciliação</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Início</label>
+        <input class="form-input" type="time" value="14:30">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fim</label>
+        <input class="form-input" type="time" value="15:00">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Tipo de atividade</label>
+      <div class="type-grid">
+        <button class="type-button">
+          <svg class="type-button-icon"><use href="#i-phone"/></svg>
+          Telefone
+        </button>
+        <button class="type-button">
+          <svg class="type-button-icon"><use href="#i-mail"/></svg>
+          Email
+        </button>
+        <button class="type-button">
+          <svg class="type-button-icon"><use href="#i-message"/></svg>
+          WhatsApp
+        </button>
+        <button class="type-button selected">
+          <svg class="type-button-icon"><use href="#i-mic"/></svg>
+          Reunião
+        </button>
+        <button class="type-button">
+          <svg class="type-button-icon"><use href="#i-chart"/></svg>
+          Análise
+        </button>
+        <button class="type-button">
+          <svg class="type-button-icon"><use href="#i-edit"/></svg>
+          Elaboração
+        </button>
+        <button class="type-button">
+          <svg class="type-button-icon"><use href="#i-map-pin"/></svg>
+          Diligência
+        </button>
+        <button class="type-button">
+          <svg class="type-button-icon"><use href="#i-settings"/></svg>
+          Outro
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Descrição (visível ao cliente na NH)</label>
+      <textarea class="form-textarea" rows="2">Reunião para discussão de estratégia do recurso</textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Notas internas</label>
+      <textarea class="form-textarea" rows="2">Cliente concordou com abordagem A. Pediu doc adicional.</textarea>
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" checked> <strong>Cobrável</strong> · Custo/hora: €150,00
+    </label>
+
+    <div class="ai-suggestion">
+      <strong>IA:</strong> detetei esta entrada vinda de evento Calendar (Reunião Teams 14:30–15:00). Confirmas os dados pré-preenchidos?
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-tempo')">Cancelar</button>
+      <button class="btn">Guardar e novo</button>
+      <button class="btn btn-primary">
+        <svg class="btn-icon"><use href="#i-check"/></svg>
+        Guardar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MODAL: GERAR NOTA HONORÁRIOS ═══════════ -->
+<div id="modal-nh" class="modal-overlay" onclick="closeModalIfBackdrop(event, 'modal-nh')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">
+        <svg class="modal-title-icon"><use href="#i-file"/></svg>
+        Gerar Nota de Honorários
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-nh')">
+        <svg><use href="#i-x"/></svg>
+      </button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Cliente</label>
+      <div class="form-display">Maria Ferreira <span class="text-muted mono">#167</span></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Processos a incluir</label>
+      <label class="checkbox-row"><input type="checkbox" checked> <span class="mono">#167-01</span> · Recurso (12h45 · €1.912,50)</label>
+      <label class="checkbox-row"><input type="checkbox"> <span class="mono">#167-02</span> · CPCV Cascais (já faturado)</label>
+      <label class="checkbox-row"><input type="checkbox"> <span class="mono">#167-03</span> · Domiciliação (faturação separada)</label>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">De</label>
+        <input class="form-input" type="date" value="2026-03-01">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Até</label>
+        <input class="form-input" type="date" value="2026-04-30">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Opções</label>
+      <label class="checkbox-row"><input type="checkbox" checked> Incluir descrições detalhadas</label>
+      <label class="checkbox-row"><input type="checkbox"> Incluir tarefas não-cobráveis</label>
+      <label class="checkbox-row"><input type="checkbox" checked> Incluir quadro provisão vs. consumo</label>
+      <label class="checkbox-row"><input type="checkbox" checked> Incluir despesas associadas</label>
+    </div>
+
+    <div class="preview-card">
+      <div class="text-sm font-semibold text-muted mb-2" style="text-transform: uppercase; letter-spacing: 0.08em;">Pré-visualização</div>
+      <div class="preview-row"><span>Total horas</span><strong class="mono">12h45</strong></div>
+      <div class="preview-row"><span>Subtotal (s/ IVA)</span><strong class="mono">€1.912,50</strong></div>
+      <div class="preview-row"><span>IVA (23%)</span><strong class="mono">€439,88</strong></div>
+      <div class="preview-row total"><span>Total c/ IVA</span><strong class="mono">€2.352,38</strong></div>
+      <div class="preview-row mt-3"><span class="text-muted">Provisão paga</span><span class="mono">€2.000,00</span></div>
+      <div class="preview-row"><span class="text-muted">A descoberto</span><strong class="mono text-bronze">€352,38</strong></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Após gerar</label>
+      <label class="checkbox-row"><input type="checkbox" checked> Enviar por email à cliente (PT)</label>
+      <label class="checkbox-row"><input type="checkbox" checked> Incluir Stripe Payment Link</label>
+      <label class="checkbox-row"><input type="checkbox" checked> Incluir IBAN Millennium e Banco CTT</label>
+      <label class="checkbox-row"><input type="checkbox" checked> Guardar PDF em OneDrive</label>
+      <label class="checkbox-row"><input type="checkbox"> Submeter automaticamente no WeInvoice</label>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-nh')">Cancelar</button>
+      <button class="btn">Pré-visualizar PDF</button>
+      <button class="btn btn-bronze">
+        <svg class="btn-icon"><use href="#i-check"/></svg>
+        Gerar e enviar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    event.target.closest('.tab').classList.add('active');
+    document.getElementById('tab-' + tabId).classList.add('active');
+  }
+
+  function switchProcessView(view, btn) {
+    btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('processos-kanban').style.display = view === 'kanban' ? 'flex' : 'none';
+    document.getElementById('processos-lista').style.display = view === 'lista' ? 'block' : 'none';
+  }
+
+  function switchFinanceView(view, btn) {
+    btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('financeiro-kanban').style.display = view === 'kanban' ? 'flex' : 'none';
+    document.getElementById('financeiro-tabela').style.display = view === 'tabela' ? 'block' : 'none';
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('active'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+  function closeModalIfBackdrop(e, id) {
+    if (e.target === document.getElementById(id)) closeModal(id);
+  }
+
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('.type-button').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      btn.parentElement.querySelectorAll('.type-button').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 't') {
+      e.preventDefault();
+      openModal('modal-tempo');
+    }
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+    }
+  });
+</script>
+
+</body>
+</html>
